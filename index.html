@@ -430,7 +430,7 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
 @keyframes fade{to{opacity:1}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* closing CTA */
-.cta-final{text-align:center;padding-top:26px;padding-bottom:72px}
+.cta-final{text-align:center;padding-top:clamp(72px,9vw,124px);padding-bottom:78px}
 .cta-head{font-family:var(--font-display);font-weight:700;letter-spacing:-.035em;line-height:1;font-size:clamp(38px,7vw,74px);margin:0 auto;max-width:16ch}
 .cta-head .cta-ac{color:var(--accent-ink)}
 .cta-sub{color:var(--ink-soft);font-size:17px;line-height:1.6;margin:22px auto 0;max-width:54ch;text-wrap:balance}
@@ -1825,6 +1825,22 @@ function showToast(msg){try{
   window.addEventListener('resize',function(){if(ws.hidden)return;drawConn();var dg=ws.querySelector('.pg-ws-diagram');if(dg)drawSmapConns(dg,T());});
 
   switchTask('c1');
+})();
+
+/* ===== Closing CTA typewriter ===== */
+(function(){
+  var el=document.querySelector('.cta-term .cta-typed');if(!el)return;
+  var full=el.getAttribute('data-type')||el.textContent;el.setAttribute('data-type',full);
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce){el.textContent=full;return;}
+  var started=false;
+  function run(){if(started)return;started=true;el.textContent='';var i=0;
+    (function step(){if(i<=full.length){el.textContent=full.slice(0,i);i++;setTimeout(step,36+Math.random()*40);}})();}
+  var term=document.querySelector('.cta-term');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run();io.disconnect();}});},{threshold:.55});
+    io.observe(term);
+  }else run();
 })();
 </script>
 
