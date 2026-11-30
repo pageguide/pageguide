@@ -390,15 +390,6 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
 .foot-links a{color:var(--ink-soft);font-weight:500}
 .foot-links a:hover{color:var(--accent-ink)}
 
-/* hero pillars (README: See the proof / Get guided / Stay private) */
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:860px;margin:34px auto 0;
-  opacity:0;transform:translateY(12px);animation:rise .8s .56s forwards cubic-bezier(.2,.7,.2,1)}
-.pillar{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px;text-align:left;min-width:0;transition:.2s}
-.pillar:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
-.pillar .pt{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:600;font-size:15.5px;letter-spacing:-.01em}
-.pillar .pt .pi{width:30px;height:30px;border-radius:9px;background:var(--glow);color:var(--accent-ink);display:grid;place-items:center;flex:none}
-.pillar p{margin:10px 0 0;color:var(--ink-soft);font-size:13px;line-height:1.5}
-@media (max-width:720px){.pillars{grid-template-columns:1fr;max-width:420px}}
 /* badge strip (README shields) */
 .badge-strip{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:24px auto 0;
   opacity:0;animation:fade 1s .85s forwards}
@@ -491,21 +482,6 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
       <a class="gh" href="https://github.com/tinxai/pageguide_terminal" target="_blank" rel="noopener">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.7c-2.78.62-3.37-1.22-3.37-1.22-.46-1.18-1.11-1.5-1.11-1.5-.9-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9l-.01 2.82c0 .27.18.59.69.49A10.02 10.02 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/></svg>
         Star on GitHub</a>
-    </div>
-
-    <div class="pillars">
-      <div class="pillar">
-        <div class="pt"><span class="pi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>See the proof</div>
-        <p>The highlighted words, the arrow on the page, the exact lines of code. Click a citation, see the source.</p>
-      </div>
-      <div class="pillar">
-        <div class="pt"><span class="pi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span>Get guided</div>
-        <p>A big arrow walks you click by click through Mac apps — one control at a time, nothing clicked for you.</p>
-      </div>
-      <div class="pillar">
-        <div class="pt"><span class="pi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>Stay private</div>
-        <p>It runs in your terminal and keeps everything on your machine. Evidence never leaves your computer.</p>
-      </div>
     </div>
 
     <div class="badge-strip" aria-label="Project details">
