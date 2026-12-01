@@ -27,6 +27,13 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     assert.equal((await page.locator('.hero-actions a[href="playground.html"]').innerText()).replace(/\s+/g, ' '), 'Learn tutorial ↗');
     assert.equal(await page.locator('.playground-invite a').getAttribute('href'), 'playground.html');
     assert.equal(await page.locator('#chips .chip').count(), 5);
+    const selectedTabStyle = await page.locator('.ttab[aria-selected="true"]').evaluate(element => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, weight: style.fontWeight };
+    });
+    const inactiveBackground = await page.locator('.ttab[aria-selected="false"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
+    assert.notEqual(selectedTabStyle.background, inactiveBackground);
+    assert.equal(selectedTabStyle.weight, '700');
     const demoOrder = selector => page.locator(selector).evaluateAll(elements => elements.map(element => element.dataset.demo));
     assert.deepEqual(await demoOrder('.term-tabs > .ttab'), ['bug', 'redundant', 'code', 'dash', 'diff']);
     assert.deepEqual(await demoOrder('#chips .chip'), ['bug', 'redundant', 'code', 'dash', 'diff']);
