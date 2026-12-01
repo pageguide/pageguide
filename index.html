@@ -1867,8 +1867,15 @@ function showToast(msg){try{
       },reduce?0:180);
     }
 
-    // Keep the preview quick: evidence follows immediately, without replayed typing.
-    typed.textContent=full;reveal();
+    // Demonstrate the request first; never replay text the visitor typed themselves.
+    if(reduce||typedCmd){typed.textContent=full;reveal();return;}
+    var position=0;
+    (function type(){
+      if(mine!==runId)return;
+      typed.textContent=full.slice(0,++position);
+      if(position<full.length)setTimeout(type,32);
+      else setTimeout(reveal,180);
+    })();
   }
 
   var CAPS={
