@@ -58,6 +58,13 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     await page.waitForFunction(() => document.querySelector('#tutorial-terminal').contentDocument.querySelector('#pgTermOut').textContent.includes('hello-playground'));
     assert.equal(await page.locator('#answer-options').evaluate(element => element.disabled), true);
     assert.equal(await page.locator('#next-lesson').isDisabled(), true);
+    assert.equal(await page.locator('#scenario-step').innerText(), 'STEP 1 OF 3');
+    const guidanceBounds = await frame.locator('.pg-hints').boundingBox();
+    const titleBounds = await frame.locator('.pg-topbar').boundingBox();
+    assert(guidanceBounds.y + guidanceBounds.height <= titleBounds.y + 1, 'Guidance must sit above the dark title bar');
+    assert.equal(await frame.locator('.pg-hints').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(255, 246, 234)');
+    assert.equal(await frame.locator('.pg-suggests').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(232, 242, 252)');
+    console.log('PASS: scenario header, cream guidance above terminal, and blue command suggestions');
 
     async function launch(agent) {
       await page.waitForFunction(() => {
@@ -95,18 +102,22 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     await frame.locator('#pgWs').press('Escape');
     await closeEvidence();
     assert.equal(await page.locator('#answer-options').evaluate(element => element.disabled), true);
+    assert.equal(await page.locator('#scenario-step').innerText(), 'STEP 2 OF 3');
     await runSuggested(2);
     await frame.locator('.pg-amd').nth(1).locator('[data-tool="live"]').click();
     await frame.locator('.pg-snaps').waitFor();
     assert.match(await frame.locator('.pg-snaps').innerText(), /Hello, friend/);
     await page.waitForFunction(() => !document.querySelector('#answer-options').disabled);
     await closeEvidence();
+    assert.equal(await page.locator('#scenario-step').innerText(), 'STEP 3 OF 3');
     await page.locator('#answer-options button').nth(0).click();
     assert.match(await page.locator('#question-status').innerText(), /completed/);
     await page.locator('#next-lesson').click();
     console.log('PASS: greeting explanation, citations, connectors, keyboard navigation, diagram, change and snapshots');
 
     await launch('claude');
+    assert.equal(await page.locator('#scenario-number').innerText(), 'Scenario 2 of 3');
+    assert.equal(await page.locator('#scenario-step').innerText(), 'STEP 1 OF 1');
     assert.match(await frame.locator('[data-aprompt]').innerText(), /^\/pg/);
     await runSuggested(1);
     await inspectAnswer();

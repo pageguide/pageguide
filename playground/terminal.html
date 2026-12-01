@@ -417,7 +417,7 @@ a{color:inherit;text-decoration:none}
   .pg-ws-filecol{min-height:42px;max-height:48px}
   .pg-ws-filecol .pg-wfile{min-width:88px;font-size:10px}
 }
-</style></head><body>
+</style><link rel="stylesheet" href="terminal-skin.css"></head><body>
 <!-- ── SIMULATED PLAYGROUND ── -->
   <section class="band" id="playground">
     <div class="wrap sec-head reveal">
@@ -427,6 +427,16 @@ a{color:inherit;text-decoration:none}
     </div>
 
     <div class="pg-shell" id="pgShell">
+      <div class="pg-hints" role="list" aria-label="Scenario steps">
+        <span class="hstep" role="listitem" data-flow-step="1"><b>1</b> Start the agent — type <code>claude</code> or <code>codex</code></span>
+        <span class="hsep">→</span>
+        <span class="hstep" role="listitem" data-flow-step="2"><b>2</b> Send the suggested skill prompts first; follow-ups unlock afterward</span>
+        <span class="hsep">→</span>
+        <span class="hstep" role="listitem" data-flow-step="3"><b>3</b> Click a <span class="hcite">citation link</span> to open the evidence</span>
+        <span class="hsep">→</span>
+        <span class="hstep" role="listitem" data-flow-step="4"><b>4</b> Explore, then check your understanding below</span>
+      </div>
+      <div id="pgGuidanceTip" class="pg-guidance-tip" role="status" hidden></div>
       <div class="pg-topbar">
         <span class="lights"><i></i><i></i><i></i></span>
         <span class="pg-ttl">pageguide — simulated playground</span>
@@ -440,16 +450,6 @@ a{color:inherit;text-decoration:none}
           <button class="pg-tbtn" id="pgFull" type="button" aria-label="Enter fullscreen" aria-pressed="false">⤢ Fullscreen</button>
         </div>
       </div>
-      <div class="pg-hints" role="list" aria-label="Scenario steps">
-        <span class="hstep" role="listitem" data-flow-step="1"><b>1</b> Start the agent — type <code>claude</code> or <code>codex</code></span>
-        <span class="hsep">→</span>
-        <span class="hstep" role="listitem" data-flow-step="2"><b>2</b> Send the suggested skill prompts first; follow-ups unlock afterward</span>
-        <span class="hsep">→</span>
-        <span class="hstep" role="listitem" data-flow-step="3"><b>3</b> Click a <span class="hcite">citation link</span> to open the evidence</span>
-        <span class="hsep">→</span>
-        <span class="hstep" role="listitem" data-flow-step="4"><b>4</b> Explore, then check your understanding below</span>
-      </div>
-      <div id="pgGuidanceTip" class="pg-guidance-tip" role="status" hidden></div>
       <div class="pg-termwrap">
         <div class="pg-term" id="pgTerm" tabindex="0">
           <div class="pg-termout" id="pgTermOut"></div>
