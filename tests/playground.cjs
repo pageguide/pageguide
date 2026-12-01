@@ -30,6 +30,13 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     await page.locator('#moreDemos').click();
     assert.equal(await page.locator('#extraChips .chip:visible').count(), 4);
     console.log('PASS: hero and demo playground links; organized command shortcuts');
+    assert.equal(await page.locator('.side-features .feat:visible').count(), 0);
+    await page.locator('.feature-more summary').press('Enter');
+    assert.equal(await page.locator('.side-features .feat:visible').count(), 4);
+    assert.equal(await page.locator('.feature-more-label').innerText(), 'Show less');
+    await page.locator('.feature-more summary').press('Enter');
+    assert.equal(await page.locator('.side-features .feat:visible').count(), 0);
+    console.log('PASS: lightweight feature disclosure and keyboard expand/collapse');
     await page.locator('.hero-actions a[href="playground.html"]').click();
     const frame = page.frameLocator('#tutorial-terminal');
     await frame.locator('#pgInput').waitFor();
