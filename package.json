@@ -2,13 +2,10 @@
   "name": "pageguide-terminal-landing",
   "version": "1.0.0",
   "private": true,
-  "description": "PageGuide Terminal landing page — plain static HTML/CSS/JS, served as-is on GitHub Pages. npm is only for the local dev server.",
+  "description": "PageGuide Terminal landing page — plain static HTML/CSS/JS, served as-is on GitHub Pages.",
   "scripts": {
-    "dev": "http-server . -p 8080 -c-1 -o",
-    "start": "http-server . -p 8080 -c-1 -o",
-    "serve": "http-server . -p 8080 -c-1"
-  },
-  "devDependencies": {
-    "http-server": "^14.1.1"
+    "dev": "node dev-server.js",
+    "start": "node dev-server.js",
+    "serve": "node dev-server.js"
   }
 }
