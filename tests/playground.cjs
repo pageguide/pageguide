@@ -1,0 +1,142 @@
+/* Run with node tests/playground.cjs; see playground/README.md. */
+const assert = require('node:assert/strict');
+const { spawn } = require('node:child_process');
+const path = require('node:path');
+const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwright');
+
+(async () => {
+  const server = spawn(process.execPath, ['dev-server.js'], {
+    cwd: path.join(__dirname, '..'), env: { ...process.env, PORT: '0', HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let browser;
+  try {
+    const url = await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Preview server did not start')), 10000);
+      server.on('error', reject);
+      server.on('exit', code => { clearTimeout(timeout); reject(new Error(`Server exited: ${code}`)); });
+      server.stdout.on('data', data => {
+        const match = data.toString().match(/http:\/\/localhost:(\d+)\//);
+        if (match) { clearTimeout(timeout); resolve(`http://127.0.0.1:${match[1]}`); }
+      });
+    });
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(url);
+    assert.equal((await page.locator('.hero-actions a[href="playground.html"]').innerText()).replace(/\s+/g, ' '), 'Learn tutorial ↗');
+    assert.equal(await page.locator('.playground-invite a').getAttribute('href'), 'playground.html');
+    assert.equal(await page.locator('#chips .chip').count(), 4);
+    await page.locator('#moreDemos').click();
+    assert.equal(await page.locator('#extraChips .chip:visible').count(), 4);
+    console.log('PASS: hero and demo playground links; organized command shortcuts');
+    await page.locator('.hero-actions a[href="playground.html"]').click();
+    const frame = page.frameLocator('#tutorial-terminal');
+    await frame.locator('#pgInput').waitFor();
+    await page.waitForFunction(() => document.querySelector('#tutorial-terminal').contentDocument.querySelector('#pgTermOut').textContent.includes('hello-playground'));
+    assert.equal(await page.locator('#answer-options').evaluate(element => element.disabled), true);
+    assert.equal(await page.locator('#next-lesson').isDisabled(), true);
+
+    async function launch(agent) {
+      await page.waitForFunction(() => {
+        const repo = document.querySelector('#lesson-count').textContent.split(' · ')[1];
+        return document.querySelector('#tutorial-terminal').contentDocument.querySelector('#pgPs1').textContent.includes(repo);
+      });
+      await frame.locator('#pgInput').fill(agent);
+      await frame.locator('#pgInput').press('Enter');
+      await frame.locator('[data-aprompt]').waitFor();
+    }
+    async function runSuggested(count) {
+      await frame.locator('[data-aprompt]').click();
+      await frame.locator('#pgInput').press('Enter');
+      await frame.locator('.pg-amd').nth(count - 1).waitFor();
+    }
+    async function inspectAnswer(index = 0) {
+      await frame.locator('.pg-amd').nth(index).locator('.pg-cite').first().click();
+      await frame.locator('#pgWs').waitFor({ state: 'visible' });
+    }
+    async function closeEvidence() {
+      if (await frame.locator('.pg-ws-pane').count()) await frame.locator('#pgWs').press('Escape');
+      await frame.locator('#pgWs').press('Escape');
+      await frame.locator('#pgWs').waitFor({ state: 'hidden' });
+    }
+    await launch('codex');
+    assert.match(await frame.locator('[data-aprompt]').innerText(), /^\$pg/);
+    await runSuggested(1);
+    await inspectAnswer();
+    await frame.locator('.pg-ws-conn path').first().waitFor({ state: 'attached' });
+    const firstNote = await frame.locator('.pg-ann.on').getAttribute('data-i');
+    await frame.locator('#pgWs').press('Tab');
+    assert.notEqual(await frame.locator('.pg-ann.on').getAttribute('data-i'), firstNote);
+    await frame.locator('#pgWs').press('g');
+    assert.equal(await frame.locator('.architecture-map').isVisible(), true);
+    await frame.locator('#pgWs').press('Escape');
+    await closeEvidence();
+    assert.equal(await page.locator('#answer-options').evaluate(element => element.disabled), true);
+    await runSuggested(2);
+    await frame.locator('.pg-amd').nth(1).locator('[data-tool="live"]').click();
+    await frame.locator('.pg-snaps').waitFor();
+    assert.match(await frame.locator('.pg-snaps').innerText(), /Hello, friend/);
+    await page.waitForFunction(() => !document.querySelector('#answer-options').disabled);
+    await closeEvidence();
+    await page.locator('#answer-options button').nth(0).click();
+    assert.match(await page.locator('#question-status').innerText(), /completed/);
+    await page.locator('#next-lesson').click();
+    console.log('PASS: greeting explanation, citations, connectors, keyboard navigation, diagram, change and snapshots');
+
+    await launch('claude');
+    assert.match(await frame.locator('[data-aprompt]').innerText(), /^\/pg/);
+    await runSuggested(1);
+    await inspectAnswer();
+    await closeEvidence();
+    await page.waitForFunction(() => !document.querySelector('#answer-options').disabled);
+    await page.locator('#answer-options button').nth(0).click();
+    assert.equal(await page.locator('#next-lesson').isDisabled(), true);
+    assert.match(await page.locator('#answer-feedback').innerText(), /lines 16 and 17/);
+    await page.locator('#answer-options button').nth(1).click();
+    await page.locator('#next-lesson').click();
+    console.log('PASS: shipping bug, /pg prompt, evidence-gated question and corrective feedback');
+
+    await launch('codex');
+    await runSuggested(1);
+    await inspectAnswer();
+    await closeEvidence();
+    await page.waitForFunction(() => !document.querySelector('#answer-options').disabled);
+    await page.locator('#answer-options button').nth(2).click();
+    await page.locator('#next-lesson').click();
+    assert.equal(await page.locator('#finished').isVisible(), true);
+    assert.equal(await page.locator('#completion-count').innerText(), '3 / 3 completed');
+    await frame.locator('#pgReset').click();
+    await page.waitForFunction(() => document.querySelector('#answer-options').disabled);
+    assert.equal(await page.locator('#finished').isHidden(), true);
+    assert.equal(await page.locator('#completion-count').innerText(), '2 / 3 completed');
+    console.log('PASS: unnecessary code, completion flow, per-lesson reset');
+
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 1000 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      assert.equal(await frame.locator('html').evaluate(element => element.scrollWidth > innerWidth), false);
+    }
+    await page.goto(`${url}/playground.html#shipping`);
+    await page.waitForFunction(() => document.querySelector('#tutorial-terminal').contentDocument?.querySelector('#pgTermOut')?.textContent.includes('checkout-trace'));
+    assert.match(await page.locator('#lesson-title').innerText(), /logic bug/);
+    // Switching during a scripted response must not leak its output into another task.
+    await frame.locator('#pgReset').click();
+    await launch('claude');
+    await frame.locator('[data-aprompt]').click();
+    await frame.locator('#pgInput').press('Enter');
+    await page.locator('[data-lesson="c1"]').click();
+    await page.waitForTimeout(700);
+    assert.match(await frame.locator('#pgTermOut').innerText(), /shirt-checkout/);
+    assert.equal(await frame.locator('.pg-amd').count(), 0);
+    console.log('PASS: changing lessons cancels pending responses without mixing output');
+    await page.goto(url);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.equal(await page.locator('.hero-actions a[href="playground.html"]').isVisible(), true);
+    assert.deepEqual(errors, []);
+    console.log('PASS: responsive site and terminal, lesson deep link, no JavaScript errors');
+  } finally {
+    if (browser) await browser.close();
+    server.kill();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

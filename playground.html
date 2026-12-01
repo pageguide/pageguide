@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>PageGuide Playground — Learn by checking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="playground/tutorial.css">
+  <script src="playground/tutorial.js" defer></script>
+</head>
+<body>
+  <header class="nav"><div class="wrap nav-inner"><a class="brand" href="./"><span aria-hidden="true">❯</span> PageGuide <span class="brand-tag">PLAYGROUND</span></a><a class="back-link" href="index.html#demo">← Back to demos</a></div></header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <span class="eyebrow">Hands on, not hands off</span>
+      <h1 id="page-title">Learn by <span>checking.</span></h1>
+      <p>Ask a question. Follow the citation. Check the evidence.<br>Learn the PageGuide skill through three small, guided terminal exercises.</p>
+      <div class="intro-meta"><span>About 5–10 minutes</span><span>No account or installation</span><span>Scripted simulation · no real commands</span></div>
+    </section>
+
+    <nav class="lessons" aria-label="Choose a tutorial">
+      <button class="lesson" data-lesson="c3" aria-current="step"><span class="lesson-number">01</span><span><strong>Understand a change</strong><small>A friendlier greeting</small></span><span class="lesson-check" aria-label="Not completed">○</span></button>
+      <button class="lesson" data-lesson="c2"><span class="lesson-number">02</span><span><strong>Find a logic bug</strong><small>A shipping fee that looks wrong</small></span><span class="lesson-check" aria-label="Not completed">○</span></button>
+      <button class="lesson" data-lesson="c1"><span class="lesson-number">03</span><span><strong>Spot unnecessary code</strong><small>Two paths, the same result</small></span><span class="lesson-check" aria-label="Not completed">○</span></button>
+    </nav>
+
+    <section class="tutorial" aria-labelledby="lesson-title">
+      <div class="lesson-heading"><div><span class="eyebrow" id="lesson-count">Lesson 1 of 3 · hello-playground</span><h2 id="lesson-title">Understand and verify a change</h2><p id="lesson-description">Find where a greeting is created, request a small change, and compare the evidence before accepting it.</p></div><span class="completion-count" id="completion-count">0 / 3 completed</span></div>
+      <div class="mission"><span aria-hidden="true">↳</span><p id="lesson-mission">Start with <code>claude</code> or <code>codex</code>. Select the suggested prompt, then press Enter. Use Hint or Show me if you get stuck.</p></div>
+      <div class="terminal-frame"><iframe id="tutorial-terminal" src="playground/terminal.html?task=c3" title="PageGuide guided terminal simulation" allow="fullscreen" allowfullscreen></iframe></div>
+      <div class="terminal-caption"><span>Practice safely: files, agent responses, and outputs are simulated in your browser.</span><a href="https://briantruong23.github.io/pageguide-terminal-survey/" target="_blank" rel="noopener noreferrer">Adapted from the PageGuide study ↗</a></div>
+    </section>
+
+    <section class="knowledge" id="knowledge" aria-labelledby="question-title">
+      <div class="knowledge-heading"><span class="eyebrow">Make the evidence yours</span><span id="question-status" class="question-status">Inspect the evidence to unlock</span></div>
+      <h2 id="question-title">Why does the new greeting keep Sam’s name?</h2>
+      <p id="question-help">Run the suggested prompts, open a source citation, then compare the before-and-after snapshots. This check unlocks when you have inspected them.</p>
+      <fieldset id="answer-options" disabled><legend class="sr-only">Choose an answer</legend></fieldset>
+      <div id="answer-feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+      <div class="lesson-actions"><span id="lesson-progress" role="status">Your progress stays on this page. Refreshing starts over.</span><button id="next-lesson" class="primary-button" disabled>Next lesson →</button></div>
+    </section>
+    <section class="finished" id="finished" hidden><span class="eyebrow">You’ve followed the evidence</span><h2>Ready to use it on your own code?</h2><p>You’ve inspected a change, traced a bug, and checked a simplification. Try the same workflow with PageGuide in your own terminal.</p><a class="primary-button" href="index.html#install">Install PageGuide →</a></section>
+  </main>
+  <footer class="wrap">Learn at your own pace. Nothing is submitted or uploaded.</footer>
+</body>
+</html>
