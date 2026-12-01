@@ -494,16 +494,31 @@ section{position:relative;z-index:1}
 .focus-snapshot{background:radial-gradient(circle at 77% 22%,rgba(66,183,114,.28),transparent 45%),linear-gradient(140deg,#153333,#0b1c25 80%)}
 .focus-content{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;height:100%;
   padding:clamp(36px,6vw,95px) clamp(35px,7vw,115px);max-width:1100px}
-.focus-number{position:absolute;right:5%;top:2%;font:700 clamp(150px,25vw,360px)/1 var(--font-display);
-  letter-spacing:-.09em;color:rgba(255,255,255,.045);pointer-events:none}
 .focus-kicker{display:flex;align-items:center;gap:11px;color:var(--focus-color,#ffad68);font:700 12px var(--font-mono);letter-spacing:.12em;text-transform:uppercase}
 .focus-kicker::before{content:"";width:27px;height:2px;background:currentColor}
 .focus-content h3{max-width:18ch;font:600 clamp(39px,5.8vw,82px)/1.03 var(--font-display);
   letter-spacing:-.055em;margin:26px 0 22px;text-wrap:balance}
 .focus-content p{max-width:50ch;color:#c4d5df;font:clamp(16px,1.8vw,22px)/1.55 var(--font-body);margin:0}
-.focus-evidence{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;margin-top:33px;padding:14px 18px;
-  border-left:3px solid var(--focus-color,#f7821e);background:rgba(255,255,255,.07);border-radius:0 8px 8px 0;
-  font:clamp(12px,1.3vw,15px)/1.55 var(--font-mono);max-width:min(720px,100%)}
+.answer-statement{display:grid;grid-template-columns:110px minmax(0,1fr);gap:24px;align-items:start;
+  max-width:800px;margin-top:38px;padding-top:21px;border-top:1px solid rgba(255,255,255,.28)}
+.answer-statement .field{font:700 11px var(--font-mono);letter-spacing:.09em;color:#ffad68;text-transform:uppercase}
+.answer-statement strong{font:500 clamp(20px,2.5vw,31px)/1.35 var(--font-display);letter-spacing:-.025em}
+.answer-statement sup{font:700 13px var(--font-mono);color:#ffad68;margin-left:7px}
+.source-record{display:grid;grid-template-columns:130px minmax(0,1fr);gap:25px;align-items:center;
+  max-width:860px;margin-top:43px;padding-top:26px;border-top:1px solid rgba(162,221,245,.36)}
+.source-record .ref{font:600 clamp(56px,8vw,108px)/1 var(--font-display);letter-spacing:-.07em;color:#77d2f1}
+.source-record .source-host{font:700 12px var(--font-mono);letter-spacing:.09em;color:#8db5c9;text-transform:uppercase}
+.source-record .source-url{display:block;margin:8px 0 12px;color:#e6f7ff;font:500 clamp(15px,2vw,24px)/1.3 var(--font-mono);
+  overflow-wrap:anywhere}
+.source-record .source-loc{color:#9dc5d8;font:12px/1.5 var(--font-mono)}
+.focus-page blockquote{margin:22px 0 0;max-width:46ch;color:#263340;font:500 clamp(15px,1.6vw,20px)/1.5 var(--font-body)}
+.focus-page blockquote mark{background:linear-gradient(transparent 55%,#ffd35d 55%);color:inherit}
+.snapshot-manifest{width:min(700px,100%);margin-top:36px;border-top:1px solid rgba(153,223,177,.38)}
+.snapshot-path{display:block;padding:14px 0;color:#a4e8c0;font:12px var(--font-mono);overflow-wrap:anywhere}
+.snapshot-manifest .file{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:12px;align-items:center;
+  padding:11px 0;border-top:1px solid rgba(153,223,177,.18);font:13px var(--font-mono);color:#e0f2e8}
+.snapshot-manifest .file span:first-child{color:#7cdda4}
+.snapshot-manifest .kind{color:#8eafa0;font-size:11px}
 .focus-footer{position:absolute;left:clamp(35px,7vw,115px);right:clamp(35px,7vw,115px);bottom:29px;z-index:3;
   display:flex;justify-content:space-between;gap:15px;border-top:1px solid rgba(255,255,255,.2);padding-top:13px;
   color:#a9becc;font:11px var(--font-mono)}
@@ -512,15 +527,12 @@ section{position:relative;z-index:1}
 .focus-page .focus-content h3{font-size:clamp(34px,4.4vw,62px);max-width:13ch}
 .focus-page .focus-content p{color:#455565;font-size:clamp(14px,1.5vw,18px)}
 .focus-page .focus-kicker{color:#b46111}
-.focus-page .focus-evidence{background:#fff;border-color:#f7821e;color:#263340;font-size:12px}
 .focus-page .focus-footer{border-color:rgba(20,30,40,.2);color:#4c5e6d}
-.focus-page .focus-number{color:rgba(10,25,38,.055)}
 .focus-page .focus-shot{position:relative;min-width:0;border:10px solid #fff;border-radius:9px;overflow:hidden;
   box-shadow:0 35px 80px -30px rgba(20,37,48,.5),0 0 0 1px rgba(20,37,48,.2);transform:rotate(-2deg)}
 .focus-page .focus-shot img{display:block;width:100%;height:auto}
 .focus-page .focus-shot .page-box{position:absolute;left:44.9%;top:37.9%;width:8.5%;height:3.5%;border:3px solid #f7821e;
   background:rgba(255,190,72,.35);box-shadow:0 0 0 5px rgba(247,130,30,.25)}
-.focus-snapshot .focus-evidence{color:#bff4d3;overflow-wrap:anywhere}
 .focus-page .focus-copy{min-width:0}
 .layers-stage[data-reading] .layers-topline,.layers-stage[data-reading] .layers-aside,
 .layers-stage[data-reading] .layers-bottom{opacity:0;pointer-events:none}
@@ -565,17 +577,22 @@ section{position:relative;z-index:1}
   .layers-bottom{bottom:17px;left:18px;right:18px}.layers-bottom .scroll-cue{display:none}
   .layer-detail .detail-inner{padding:24px}
   .focus-content{padding:62px 24px 76px}
-  .focus-number{font-size:145px;top:6%;right:6%}
   .focus-content h3{font-size:clamp(36px,9vw,52px);margin:18px 0}
   .focus-content p{font-size:15px}
-  .focus-evidence{font-size:11px;margin-top:23px;padding:11px 12px}
+  .answer-statement{grid-template-columns:1fr;gap:8px;margin-top:23px;padding-top:14px}
+  .answer-statement strong{font-size:21px}
+  .source-record{grid-template-columns:75px minmax(0,1fr);gap:12px;margin-top:23px;padding-top:16px}
+  .source-record .ref{font-size:58px}.source-record .source-url{font-size:14px}
+  .source-record .source-loc{font-size:10px}
+  .snapshot-manifest{margin-top:23px}.snapshot-manifest .file{font-size:11px;gap:7px}
+  .snapshot-manifest .kind{font-size:9px}
   .focus-footer{left:24px;right:24px;bottom:22px;font-size:9px}
   .focus-page .focus-content{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:18px;
     padding:65px 22px 70px}
   .focus-page .focus-shot{width:100%;border-width:5px;transform:rotate(-2deg)}
   .focus-page .focus-content h3{font-size:clamp(34px,8vw,46px);margin:10px 0}
   .focus-page .focus-content p{font-size:14px}
-  .focus-page .focus-evidence{margin-top:15px}
+  .focus-page blockquote{font-size:14px;margin-top:15px}
 }
 @media (prefers-reduced-motion:reduce){
   .layers-run{height:auto;min-height:0;width:auto;margin-left:0}
@@ -908,45 +925,46 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
             <div class="layers-progress" aria-hidden="true"><span id="layersProgress"></span></div>
           </div>
           <article class="layers-focus focus-answer" data-focus-layer="answer" style="--focus-color:#ff9c49" aria-hidden="true">
-            <span class="focus-number" aria-hidden="true">01</span>
             <div class="focus-content">
               <span class="focus-kicker">01 / The answer</span>
               <h3>A claim is only the beginning.</h3>
-              <p>Nevado Mismi in Peru has been considered the Amazon basin’s most distant source. The small citation beside the answer is the thread you can pull.</p>
-              <div class="focus-evidence">Where does the Amazon begin? &nbsp; → &nbsp; Nevado Mismi, Peru <span style="color:#ffad68">[1]</span></div>
+              <p>The agent answers the question, but the important part is the tiny reference attached to the claim. That is the thread you can pull.</p>
+              <div class="answer-statement"><span class="field">The claim</span><strong>Nevado Mismi in Peru has been considered the Amazon basin’s most distant source.<sup>[1]</sup></strong></div>
             </div>
             <div class="focus-footer"><span>GENERATED ANSWER</span><span>Scroll to follow [1] ↓</span></div>
           </article>
           <article class="layers-focus focus-citation" data-focus-layer="citation" style="--focus-color:#77d2f1" aria-hidden="true">
-            <span class="focus-number" aria-hidden="true">02</span>
             <div class="focus-content">
               <span class="focus-kicker">02 / The citation</span>
               <h3>The thread has an address.</h3>
               <p>[1] is more than a footnote. It ties this claim to the headwaters paragraph of the Amazon River article, so the next step is a place you can actually inspect.</p>
-              <div class="focus-evidence">[1] &nbsp; en.wikipedia.org/wiki/Amazon_River &nbsp; · &nbsp; Nevado Mismi</div>
+              <div class="source-record"><span class="ref">[1]</span><div><span class="source-host">Wikipedia · Amazon River</span><span class="source-url">en.wikipedia.org/wiki/Amazon_River</span><span class="source-loc">Headwaters paragraph / Nevado Mismi</span></div></div>
             </div>
             <div class="focus-footer"><span>SOURCE REFERENCE</span><span>Scroll to see the words ↓</span></div>
           </article>
           <article class="layers-focus focus-page" data-focus-layer="page" style="--focus-color:#f7821e" aria-hidden="true">
-            <span class="focus-number" aria-hidden="true">03</span>
             <div class="focus-content">
               <div class="focus-shot"><img src="amazon-river-wikipedia.png" alt="Saved screenshot of the Amazon River Wikipedia article" loading="lazy" decoding="async"><span class="page-box" aria-hidden="true"></span></div>
               <div class="focus-copy">
                 <span class="focus-kicker">03 / The original page</span>
                 <h3>See the words in place.</h3>
                 <p>The orange mark sits on “Nevado Mismi” inside the article’s headwaters paragraph. The evidence is visible on the page, not detached from its context.</p>
-                <div class="focus-evidence">“the headwaters of the Apurímac River on Nevado Mismi in Peru...”</div>
+                <blockquote>“the headwaters of the Apurímac River on <mark>Nevado Mismi</mark> in Peru...”</blockquote>
               </div>
             </div>
             <div class="focus-footer"><span>HIGHLIGHTED WEBPAGE</span><span>Scroll to keep the record ↓</span></div>
           </article>
           <article class="layers-focus focus-snapshot" data-focus-layer="snapshot" style="--focus-color:#7cdda4" aria-hidden="true">
-            <span class="focus-number" aria-hidden="true">04</span>
             <div class="focus-content">
               <span class="focus-kicker">04 / The local snapshot</span>
               <h3>The evidence stays with you.</h3>
               <p>The original image, the marked version and the matching page text are saved together on your machine. A PageGuide citation points back to that record.</p>
-              <div class="focus-evidence">▣ &nbsp; pageguide.invalid/evidence/…/1<br>original image &nbsp; + &nbsp; highlighted image &nbsp; + &nbsp; source text</div>
+              <div class="snapshot-manifest" aria-label="Contents of the illustrated local snapshot">
+                <span class="snapshot-path">pageguide.invalid/evidence/…/1</span>
+                <div class="file"><span>01</span><span>Original page</span><span class="kind">image</span></div>
+                <div class="file"><span>02</span><span>Marked evidence</span><span class="kind">image</span></div>
+                <div class="file"><span>03</span><span>Matching passage</span><span class="kind">text</span></div>
+              </div>
             </div>
             <div class="focus-footer"><span>LOCAL RECORD · ILLUSTRATED ID</span><span>Scroll to return to the stack ↓</span></div>
           </article>
