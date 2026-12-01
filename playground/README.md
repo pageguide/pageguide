@@ -18,6 +18,11 @@ there are no survey questions or submissions. Progress lasts for the current
 page session, and Reset restarts the active lesson. No real commands, models,
 or native applications are run. Named agents and outputs are scripted.
 
+The terminal's cream guidance strip, bright prompt, and pale-blue TRY bar are
+styled by the inline `#tutorial-terminal-skin` block in `terminal.html`. Keeping
+this skin inside the document avoids a dark fallback when an external stylesheet
+is missing or cached incorrectly. It applies to both shell and agent modes.
+
 The local iframe and tutorial shell communicate using a small `postMessage`
 protocol. Both validate the message’s origin and source. The shell accepts
 progress/reset events; the terminal accepts only known lesson IDs, not commands.

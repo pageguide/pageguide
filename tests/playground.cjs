@@ -23,17 +23,34 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    // The terminal skin must survive a missing separately served stylesheet.
+    await page.route('**/terminal-skin.css', route => route.abort());
     await page.goto(url);
     assert.equal((await page.locator('.hero-actions a[href="playground.html"]').innerText()).replace(/\s+/g, ' '), 'Learn tutorial ↗');
     assert.equal(await page.locator('.playground-invite a').getAttribute('href'), 'playground.html');
-    assert.equal(await page.locator('#chips .chip').count(), 4);
+    assert.equal(await page.locator('#chips .chip').count(), 5);
+    const selectedTabStyle = await page.locator('.ttab[aria-selected="true"]').evaluate(element => {
+      const style = getComputedStyle(element);
+      return { background: style.backgroundColor, weight: style.fontWeight };
+    });
+    const inactiveBackground = await page.locator('.ttab[aria-selected="false"]').first().evaluate(element => getComputedStyle(element).backgroundColor);
+    assert.notEqual(selectedTabStyle.background, inactiveBackground);
+    assert.equal(selectedTabStyle.weight, '700');
+    const demoOrder = selector => page.locator(selector).evaluateAll(elements => elements.map(element => element.dataset.demo));
+    assert.deepEqual(await demoOrder('.term-tabs > .ttab'), ['bug', 'redundant', 'code', 'dash', 'diff']);
+    assert.deepEqual(await demoOrder('#chips .chip'), ['bug', 'redundant', 'code', 'dash', 'diff']);
+    assert.deepEqual(await demoOrder('#extraTabs .ttab'), ['arrow', 'pdf', 'web']);
+    assert.deepEqual(await demoOrder('#extraChips .chip'), ['arrow', 'pdf', 'web']);
+    assert.deepEqual(await page.locator('.primary-features h3').allTextContents(), ['Find the bug', 'Redundant code', 'Explain code', 'Track agents', 'Git diff']);
+    assert.deepEqual(await page.locator('.side-features h3').allTextContents(), ['Big arrow on screen', 'Cite PDFs & papers', 'Find on a site']);
+    console.log('PASS: matching workflow order across tabs, shortcuts, and feature cards');
     await page.locator('#moreDemos').click();
-    assert.equal(await page.locator('#extraChips .chip:visible').count(), 4);
+    assert.equal(await page.locator('#extraChips .chip:visible').count(), 3);
     console.log('PASS: hero and demo playground links; organized command shortcuts');
     assert.equal(await page.locator('.side-features .feat:visible').count(), 0);
     await page.locator('.feature-more summary').press('Enter');
-    assert.equal(await page.locator('.side-features .feat:visible').count(), 4);
-    assert.equal(await page.locator('.feature-more-label').innerText(), 'Show less');
+    assert.equal(await page.locator('.side-features .feat:visible').count(), 3);
+    await page.waitForFunction(() => document.querySelector('.feature-more-label').textContent === 'Show less');
     await page.locator('.feature-more summary').press('Enter');
     assert.equal(await page.locator('.side-features .feat:visible').count(), 0);
     console.log('PASS: lightweight feature disclosure and keyboard expand/collapse');
@@ -43,6 +60,18 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     await page.waitForFunction(() => document.querySelector('#tutorial-terminal').contentDocument.querySelector('#pgTermOut').textContent.includes('hello-playground'));
     assert.equal(await page.locator('#answer-options').evaluate(element => element.disabled), true);
     assert.equal(await page.locator('#next-lesson').isDisabled(), true);
+    assert.equal(await page.locator('#scenario-step').innerText(), 'STEP 1 OF 3');
+    const guidanceBounds = await frame.locator('.pg-hints').boundingBox();
+    const titleBounds = await frame.locator('.pg-topbar').boundingBox();
+    assert(guidanceBounds.y + guidanceBounds.height <= titleBounds.y + 1, 'Guidance must sit above the dark title bar');
+    assert.equal(await frame.locator('.pg-hints').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(255, 246, 234)');
+    assert.equal(await frame.locator('.pg-suggests').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(232, 242, 252)');
+    assert.equal(await frame.locator('#tutorial-terminal-skin').count(), 1);
+    assert.equal(await frame.locator('link[href*="terminal-skin.css"]').count(), 0);
+    assert.equal(await frame.locator('#pgInput').evaluate(element => getComputedStyle(element, '::placeholder').color), 'rgb(181, 191, 204)');
+    assert.equal(await frame.locator('#pgInput').evaluate(element => getComputedStyle(element).fontSize), '14px');
+    assert.equal(await frame.locator('.pg-sg').first().evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(255, 255, 255)');
+    console.log('PASS: self-contained skin, cream guidance, readable prompt, and blue TRY bar with white buttons');
 
     async function launch(agent) {
       await page.waitForFunction(() => {
@@ -52,6 +81,7 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
       await frame.locator('#pgInput').fill(agent);
       await frame.locator('#pgInput').press('Enter');
       await frame.locator('[data-aprompt]').waitFor();
+      assert.equal(await frame.locator('.pg-suggests').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(232, 242, 252)');
     }
     async function runSuggested(count) {
       await frame.locator('[data-aprompt]').click();
@@ -80,18 +110,22 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     await frame.locator('#pgWs').press('Escape');
     await closeEvidence();
     assert.equal(await page.locator('#answer-options').evaluate(element => element.disabled), true);
+    assert.equal(await page.locator('#scenario-step').innerText(), 'STEP 2 OF 3');
     await runSuggested(2);
     await frame.locator('.pg-amd').nth(1).locator('[data-tool="live"]').click();
     await frame.locator('.pg-snaps').waitFor();
     assert.match(await frame.locator('.pg-snaps').innerText(), /Hello, friend/);
     await page.waitForFunction(() => !document.querySelector('#answer-options').disabled);
     await closeEvidence();
+    assert.equal(await page.locator('#scenario-step').innerText(), 'STEP 3 OF 3');
     await page.locator('#answer-options button').nth(0).click();
     assert.match(await page.locator('#question-status').innerText(), /completed/);
     await page.locator('#next-lesson').click();
     console.log('PASS: greeting explanation, citations, connectors, keyboard navigation, diagram, change and snapshots');
 
     await launch('claude');
+    assert.equal(await page.locator('#scenario-number').innerText(), 'Scenario 2 of 3');
+    assert.equal(await page.locator('#scenario-step').innerText(), 'STEP 1 OF 1');
     assert.match(await frame.locator('[data-aprompt]').innerText(), /^\/pg/);
     await runSuggested(1);
     await inspectAnswer();
@@ -123,6 +157,10 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
       await page.setViewportSize({ width, height: 1000 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       assert.equal(await frame.locator('html').evaluate(element => element.scrollWidth > innerWidth), false);
+      if (width === 390) {
+        assert.equal(await frame.locator('#pgInput').evaluate(element => getComputedStyle(element).fontSize), '16px');
+        assert((await frame.locator('#pgInput').boundingBox()).width > 240, 'Mobile command input must not be squeezed beside the path');
+      }
     }
     await page.goto(`${url}/playground.html#shipping`);
     await page.waitForFunction(() => document.querySelector('#tutorial-terminal').contentDocument?.querySelector('#pgTermOut')?.textContent.includes('checkout-trace'));
@@ -140,8 +178,36 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     await page.goto(url);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     assert.equal(await page.locator('.hero-actions a[href="playground.html"]').isVisible(), true);
+    console.log('PASS: responsive site and terminal, lesson deep link');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 1440, height: 1100 });
+    await page.reload();
+    const collapsedHeight = (await page.locator('.demo-controls').boundingBox()).height;
+    await page.locator('#moreDemos').click();
+    assert.equal(await page.locator('#extraTabs').evaluate(element => element.getAnimations().length > 0), true);
+    await page.waitForFunction(() => document.querySelector('#extraTabs').getAnimations().length === 0);
+    const coreTab = await page.locator('.term-tabs .ttab').first().boundingBox();
+    const extraTab = await page.locator('#extraTabs .ttab').first().boundingBox();
+    assert(Math.abs(coreTab.y - extraTab.y) < 1, 'Extra workflows must appear in the same bar');
+    assert.equal((await page.locator('.demo-controls').boundingBox()).height, collapsedHeight);
+    await page.locator('#moreDemos').click();
+    await page.waitForFunction(() => document.querySelector('#extraTabs').hidden);
+    // Reverse a collapse while it is still running: the latest request must win.
+    await page.locator('#moreDemos').click();
+    await page.locator('#moreDemos').click();
+    await page.locator('#moreDemos').click();
+    await page.waitForTimeout(250);
+    assert.equal(await page.locator('#moreDemos').getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('#extraTabs').isVisible(), true);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const toggle = await page.locator('#moreDemos').boundingBox();
+    assert(toggle.x >= 0 && toggle.x + toggle.width <= 390);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.locator('#moreDemos').press('Enter');
+    assert.equal(await page.locator('#extraTabs').isHidden(), true);
+    console.log('PASS: same-bar animated disclosure, rapid reversal, mobile rail and instant keyboard collapse');
     assert.deepEqual(errors, []);
-    console.log('PASS: responsive site and terminal, lesson deep link, no JavaScript errors');
+    console.log('PASS: no browser JavaScript errors');
   } finally {
     if (browser) await browser.close();
     server.kill();

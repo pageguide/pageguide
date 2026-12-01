@@ -48,6 +48,9 @@
   function syncProgress() {
     const lesson = lessons[active], current = state[active];
     options.disabled = !unlocked();
+    const totalSteps = active === 'c3' ? 3 : 1;
+    const step = active === 'c3' ? Math.max(1, Math.min(totalSteps, current.progress + 2)) : 1;
+    document.getElementById('scenario-step').textContent = `STEP ${step} OF ${totalSteps}`;
     document.getElementById('question-status').textContent = current.complete ? '✓ Lesson completed' : unlocked() ? 'Ready — check your understanding' : 'Inspect the evidence to unlock';
     document.getElementById('completion-count').textContent = `${order.filter(id => state[id].complete).length} / 3 completed`;
     document.querySelectorAll('[data-lesson]').forEach(button => {
@@ -88,6 +91,8 @@
     });
     document.getElementById('lesson-count').textContent = `Lesson ${order.indexOf(id) + 1} of 3 · ${lesson.repo}`;
     document.getElementById('lesson-title').textContent = lesson.title;
+    document.getElementById('scenario-number').textContent = `Scenario ${order.indexOf(id) + 1} of 3`;
+    document.getElementById('scenario-repo').textContent = lesson.repo;
     document.getElementById('lesson-description').textContent = lesson.description;
     document.getElementById('question-title').textContent = lesson.question;
     document.getElementById('question-help').textContent = lesson.help;
