@@ -27,6 +27,14 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     assert.equal((await page.locator('.hero-actions a[href="playground.html"]').innerText()).replace(/\s+/g, ' '), 'Learn tutorial ↗');
     assert.equal(await page.locator('.playground-invite a').getAttribute('href'), 'playground.html');
     assert.equal(await page.locator('#chips .chip').count(), 4);
+    const demoOrder = selector => page.locator(selector).evaluateAll(elements => elements.map(element => element.dataset.demo));
+    assert.deepEqual(await demoOrder('.term-tabs > .ttab'), ['bug', 'redundant', 'code', 'arrow']);
+    assert.deepEqual(await demoOrder('#chips .chip'), ['bug', 'redundant', 'code', 'arrow']);
+    assert.deepEqual(await demoOrder('#extraTabs .ttab'), ['dash', 'diff', 'pdf', 'web']);
+    assert.deepEqual(await demoOrder('#extraChips .chip'), ['dash', 'diff', 'pdf', 'web']);
+    assert.deepEqual(await page.locator('.primary-features h3').allTextContents(), ['Find the bug', 'Find redundant code', 'Explain code', 'Big arrow on screen']);
+    assert.deepEqual(await page.locator('.side-features h3').allTextContents(), ['Track agents', 'Git diff', 'Cite PDFs & papers', 'Find on a site']);
+    console.log('PASS: matching workflow order across tabs, shortcuts, and feature cards');
     await page.locator('#moreDemos').click();
     assert.equal(await page.locator('#extraChips .chip:visible').count(), 4);
     console.log('PASS: hero and demo playground links; organized command shortcuts');

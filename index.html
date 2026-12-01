@@ -952,15 +952,15 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
             <button class="ttab" role="tab" aria-selected="true" data-demo="bug">Find the bug</button>
             <button class="ttab" role="tab" aria-selected="false" data-demo="redundant">Redundant code</button>
             <button class="ttab" role="tab" aria-selected="false" data-demo="code">Explain code</button>
-            <button class="ttab" role="tab" aria-selected="false" data-demo="dash">Track agents</button>
+            <button class="ttab" role="tab" aria-selected="false" data-demo="arrow">Big arrow</button>
           </div>
             <button class="more-toggle" id="moreDemos" type="button" aria-expanded="false" aria-controls="extraTabs extraChips"><span id="moreDemosLabel">4 more workflows</span> <span class="chev" aria-hidden="true">⌄</span></button>
             <div class="extra-tabs" id="extraTabs" role="tablist" aria-label="More demo examples" hidden>
               <span class="group-title" aria-hidden="true">Also</span>
+              <button class="ttab" role="tab" aria-selected="false" data-demo="dash">Track agents</button>
               <button class="ttab" role="tab" aria-selected="false" data-demo="diff">Git diff</button>
               <button class="ttab" role="tab" aria-selected="false" data-demo="pdf">PDF</button>
               <button class="ttab" role="tab" aria-selected="false" data-demo="web">Website</button>
-              <button class="ttab" role="tab" aria-selected="false" data-demo="arrow">Big arrow</button>
             </div>
       </div>
       <div class="term" role="group" aria-label="PageGuide interactive demo">
@@ -982,13 +982,13 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
         <button class="chip" data-demo="bug"><span class="shortcut-label">Find a bug</span><span class="shortcut-command"><span class="s">/pg</span> find the bug in voting.py</span></button>
         <button class="chip" data-demo="redundant"><span class="shortcut-label">Spot repeated code</span><span class="shortcut-command"><span class="s">/pg</span> find redundant code</span></button>
         <button class="chip" data-demo="code"><span class="shortcut-label">Understand a codebase</span><span class="shortcut-command"><span class="s">/pg</span> explain the code in this repo</span></button>
-        <button class="chip" data-demo="dash"><span class="shortcut-label">Track your agents</span><span class="shortcut-command">pg dashboard</span></button>
+        <button class="chip" data-demo="arrow"><span class="shortcut-label">Get a visual guide</span><span class="shortcut-command"><span class="s">/pg</span> show me the next step</span></button>
       </div>
       <div class="chips extra-chips" id="extraChips" role="group" aria-label="More demo commands" hidden>
+        <button class="chip" data-demo="dash"><span class="shortcut-label">Track your agents</span><span class="shortcut-command">pg dashboard</span></button>
         <button class="chip" data-demo="diff"><span class="shortcut-label">Follow changes</span><span class="shortcut-command">pg diff <span class="s">--watch</span></span></button>
         <button class="chip" data-demo="pdf"><span class="shortcut-label">Check a PDF</span><span class="shortcut-command"><span class="s">/pg</span> cite a PDF</span></button>
         <button class="chip" data-demo="web"><span class="shortcut-label">Find on a website</span><span class="shortcut-command"><span class="s">/pg</span> find on a site</span></button>
-        <button class="chip" data-demo="arrow"><span class="shortcut-label">Get a visual guide</span><span class="shortcut-command"><span class="s">/pg</span> show me the next step</span></button>
       </div>
       <div class="playground-invite">
         <div><span class="eyebrow">Ready to try it yourself?</span><h3>From watching to understanding.</h3><p>Practice three guided cases in a simulated terminal. Follow citations, inspect the source, and check what you learned. No install needed.</p></div>
@@ -1147,7 +1147,7 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
     <div class="sec-head reveal">
       <span class="eyebrow">What it does</span>
       <h2>Start with your code. <span class="ital">Follow the evidence.</span></h2>
-      <p>Find a bug, spot repeated code, understand a system, and keep track of what your agents changed.</p>
+      <p>Find a bug, spot repeated code, understand a system, and get visual guidance one step at a time.</p>
     </div>
     <p class="feature-group-label reveal">Core workflows / 01–04</p>
     <div class="features primary-features">
@@ -1170,15 +1170,21 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
         <button class="mono-ex" data-copy="/pg explain the code in this repo" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> explain the code in this repo</span><span class="mx-cp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></span></button>
       </article>
       <article class="feat reveal">
+        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M8 7h9v9"/></svg></div>
+        <h3>Big arrow on screen</h3>
+        <p>Ask "how do I…" and PageGuide draws a big arrow on your screen, one control at a time. Nothing is clicked for you; every step is saved as a shot.</p>
+        <button class="mono-ex" data-copy="/pg show me how to collapse a note in Stickies" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> show me how to collapse a note in Stickies</span><span class="mx-cp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></span></button>
+      </article>
+    </div>
+    <details class="feature-more">
+      <summary><span class="feature-more-intro"><strong>Beyond the core workflows</strong><small>Agent tracking, Git diffs, PDFs, and websites.</small></span><span class="feature-more-action"><span class="feature-more-label">Explore more</span><span class="feature-more-icon" aria-hidden="true">+</span></span></summary>
+      <div class="features side-features">
+      <article class="feat reveal">
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="12" cy="18" r="3"/><path d="m9 9 2 6m4-6-2 6"/></svg></div>
         <h3>Track agents</h3>
         <p>See the evidence each agent produced, labeled by agent, repository and branch, so parallel work is easier to review.</p>
         <button class="mono-ex" data-copy="pg dashboard" aria-label="Copy command"><span class="mx-t">pg dashboard</span><span class="mx-cp">⧉</span></button>
       </article>
-    </div>
-    <details class="feature-more">
-      <summary><span class="feature-more-intro"><strong>Beyond the core workflows</strong><small>Git diffs, PDFs, websites, and visual guides.</small></span><span class="feature-more-action"><span class="feature-more-label">Explore more</span><span class="feature-more-icon" aria-hidden="true">+</span></span></summary>
-      <div class="features side-features">
       <article class="feat reveal">
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17 2 2 0 1 1-4 0 1.65 1.65 0 0 0-2.82-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.37.57.6 1 .6H21a2 2 0 1 1 0 4h-.09c-.43 0-.86.23-1 .6Z"/></svg></div>
         <h3>Git diff</h3>
@@ -1196,12 +1202,6 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
         <h3>Find on a site</h3>
         <p>A browser run boxes the matched words on the actual page and saves the original shot.</p>
         <button class="mono-ex" data-copy="/pg find Nevado Mismi on Wikipedia" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> find Nevado Mismi on Wikipedia</span><span class="mx-cp">⧉</span></button>
-      </article>
-      <article class="feat reveal">
-        <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M8 7h9v9"/></svg></div>
-        <h3>Big arrow on screen</h3>
-        <p>Ask "how do I…" and PageGuide draws a big arrow on your screen, one control at a time. Nothing is clicked for you; every step is saved as a shot.</p>
-        <button class="mono-ex" data-copy="/pg show me how to collapse a note in Stickies" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> show me how to collapse a note in Stickies</span><span class="mx-cp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></span></button>
       </article>
       </div>
     </details>
