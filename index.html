@@ -487,6 +487,46 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
 
 @keyframes rise{to{opacity:1;transform:none}}
 @keyframes fade{to{opacity:1}}
+/* ── EVIDENCE LAYERS (3D exploded stack) ── */
+.layers-sec{position:relative;z-index:1;overflow:hidden}
+.lyr-wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:26px;align-items:center;margin-top:6px}
+.lyr-stage{perspective:1700px;perspective-origin:50% 42%;min-height:470px;display:grid;place-items:center}
+.lyr-scene{position:relative;width:min(470px,80vw);height:300px;transform-style:preserve-3d;transform:rotateX(4deg);transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.lyr-stage.in .lyr-scene{transform:rotateX(55deg) rotateZ(-40deg)}
+.lyr{position:absolute;inset:0;border-radius:13px;overflow:hidden;transform-style:preserve-3d;background:linear-gradient(158deg,rgba(24,33,44,.97),rgba(13,18,25,.97));border:1px solid var(--term-line);box-shadow:0 30px 55px -32px rgba(0,0,0,.7);transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity .7s;font-family:var(--font-mono);color:var(--term-fg)}
+.l0{transform:translateZ(10px)}.l1{transform:translateZ(7px)}.l2{transform:translateZ(4px)}.l3{transform:translateZ(0)}
+.lyr-stage.in .l0{transform:translateZ(186px)}
+.lyr-stage.in .l1{transform:translateZ(124px)}
+.lyr-stage.in .l2{transform:translateZ(62px)}
+.lyr-stage.in .l3{transform:translateZ(0)}
+.lyr .anchor{position:absolute;top:11px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(247,130,30,.18)}
+.lyr-top{display:flex;align-items:center;gap:5px;padding:9px 12px;border-bottom:1px solid var(--term-line);font-size:9.5px;color:var(--term-dim)}
+.lyr-top i{width:6px;height:6px;border-radius:50%;background:#3a4452;display:block}
+.lyr-top i:nth-child(1){background:#ff5f57}.lyr-top i:nth-child(2){background:#febc2e}.lyr-top i:nth-child(3){background:#28c840}
+.lyr-top span{margin-left:6px}
+.lyr-in{padding:13px 14px;font-size:11px;line-height:1.6}
+.lyr-in .sig{color:var(--term-green);font-weight:700}.lyr-in .acc{color:var(--accent-2)}.lyr-in b{color:#fff}
+.lyr-in .n{color:var(--accent);font-size:8.5px;font-weight:700;vertical-align:super}
+.lyr-chip{display:inline-flex;align-items:center;gap:7px;margin:13px 14px;padding:6px 10px;border-radius:8px;background:rgba(247,130,30,.12);border:1px solid rgba(247,130,30,.34);color:var(--accent-2);font-size:10.5px}
+.lyr-chip .lk{color:var(--term-dim)}
+.lyr-page{margin:13px 14px;background:#fbfaf6;border:1px solid #e7e4da;border-radius:8px;padding:11px 12px;color:#2a2622;font-family:var(--font-body)}
+.lyr-page .cap{font-family:var(--font-mono);font-size:8.5px;color:#9a9486;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.lyr-page .hl{background:var(--mark);color:var(--mark-ink);padding:1px 3px;border-radius:2px;font-size:11px}
+.lyr-page .tx{font-size:10.5px;line-height:1.5;color:#55504a;margin-top:6px}
+.lyr-snap{display:flex;align-items:center;gap:8px;padding:14px;font-size:10.5px;color:var(--term-dim)}
+.lyr-snap .ok{color:var(--term-green)}
+.lyr-snap .gd{margin-left:auto;background:rgba(255,255,255,.05);border:1px solid var(--term-line);border-radius:6px;padding:3px 8px;color:var(--term-fg)}
+.lyr-lines{position:absolute;inset:0;pointer-events:none;z-index:4;width:100%;height:100%;opacity:0;transition:opacity .6s}
+.lyr-lines.show{opacity:.9}
+.lyr-lines path{fill:none;stroke:var(--line);stroke-width:1}
+.lyr-lines circle{fill:var(--accent)}
+.lyr-legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:20px;position:relative;z-index:5}
+.lyr-legend li{position:relative;padding-left:20px}
+.lyr-legend .dot{position:absolute;left:0;top:4px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.lyr-legend b{display:block;font-family:var(--font-mono);font-size:13px;color:var(--ink);font-weight:700;letter-spacing:-.01em}
+.lyr-legend span{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+@media (max-width:860px){.lyr-wrap{grid-template-columns:1fr;gap:34px}.lyr-lines{display:none}.lyr-legend{flex-direction:row;flex-wrap:wrap;gap:16px}.lyr-legend li{flex:1 1 170px}}
+@media (prefers-reduced-motion:reduce){.lyr-scene,.lyr{transition:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 
@@ -499,6 +539,7 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
     <nav class="nav-links">
       <a href="#demo">Demo</a>
       <a href="#proof">Proof</a>
+      <a href="#layers">Layers</a>
       <a href="#features">Features</a>
       <a href="#install">Get started</a>
       <a href="https://github.com/tinxai/pageguide_terminal" target="_blank" rel="noopener">GitHub</a>
@@ -614,6 +655,48 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
           <div class="hint">Opens in Skim at the cited page · sharp PDF, the exact words highlighted in yellow.</div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ── EVIDENCE LAYERS ── -->
+  <section class="band wrap layers-sec" id="layers">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Under the answer</span>
+      <h2>Answer on top. <span class="ital">Evidence underneath.</span></h2>
+      <p>Every PageGuide answer is a stack you can peel apart — the claim, the citation it carries, the exact page it came from, and the snapshot saved on your machine.</p>
+    </div>
+    <div class="lyr-wrap reveal">
+      <div class="lyr-stage" id="lyrStage">
+        <div class="lyr-scene">
+          <div class="lyr l0">
+            <span class="anchor"></span>
+            <div class="lyr-top"><i></i><i></i><i></i><span>pageguide — /pg</span></div>
+            <div class="lyr-in"><span class="sig">$ /pg</span> cite what web agents lack<br><br>The <b>answer is not verifiable from the page</b> they read.<span class="n">[1]</span></div>
+          </div>
+          <div class="lyr l1">
+            <span class="anchor"></span>
+            <div class="lyr-top"><span>citation</span></div>
+            <div class="lyr-chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Open citation <span class="lk">pageguide.invalid/evidence/94f7/1</span></div>
+          </div>
+          <div class="lyr l2">
+            <span class="anchor"></span>
+            <div class="lyr-top"><span>the page, highlighted</span></div>
+            <div class="lyr-page"><div class="cap">pageguide.pdf · page 1</div>…the agent returns the correct answer, but the <span class="hl">answer is not verifiable from the page</span><div class="tx">boxed in place on the real page.</div></div>
+          </div>
+          <div class="lyr l3">
+            <span class="anchor"></span>
+            <div class="lyr-top"><span>saved locally</span></div>
+            <div class="lyr-snap"><span class="ok">◉</span> snapshot · 2026-12-01 <span class="gd">on your machine</span></div>
+          </div>
+        </div>
+      </div>
+      <ol class="lyr-legend">
+        <li data-k="0"><span class="dot"></span><b>The answer</b><span>a claim from your agent</span></li>
+        <li data-k="1"><span class="dot"></span><b>The citation</b><span>[1] — one click to the source</span></li>
+        <li data-k="2"><span class="dot"></span><b>The highlighted page</b><span>the exact words, boxed</span></li>
+        <li data-k="3"><span class="dot"></span><b>Saved on your machine</b><span>a local snapshot, yours only</span></li>
+      </ol>
+      <svg class="lyr-lines" id="lyrLines" aria-hidden="true"></svg>
     </div>
   </section>
 
@@ -1118,6 +1201,33 @@ function showToast(msg){try{
     var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){run();io.disconnect();}});},{threshold:.55});
     io.observe(term);
   }else run();
+})();
+
+/* ===== Evidence layers: explode on scroll + leader lines ===== */
+(function(){
+  var sec=document.getElementById('layers');if(!sec)return;
+  var stage=document.getElementById('lyrStage'),wrap=sec.querySelector('.lyr-wrap'),svg=document.getElementById('lyrLines');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function draw(){if(!svg||!wrap)return;var wr=wrap.getBoundingClientRect();
+    svg.setAttribute('width',wr.width);svg.setAttribute('height',wr.height);svg.setAttribute('viewBox','0 0 '+wr.width+' '+wr.height);
+    var p='';for(var i=0;i<4;i++){
+      var a=sec.querySelector('.l'+i+' .anchor'),d=sec.querySelector('.lyr-legend li[data-k="'+i+'"] .dot');if(!a||!d)continue;
+      var ar=a.getBoundingClientRect(),dr=d.getBoundingClientRect();
+      var x1=ar.left+ar.width/2-wr.left,y1=ar.top+ar.height/2-wr.top,x2=dr.left+dr.width/2-wr.left,y2=dr.top+dr.height/2-wr.top;
+      if(x2<=x1){continue;}var mx=x1+(x2-x1)*0.55;
+      p+='<path d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'"/><circle cx="'+x1+'" cy="'+y1+'" r="2.6"/>';
+    }
+    svg.innerHTML=p;svg.classList.add('show');}
+  var shown=false,raf=0;
+  function redraw(){if(!shown)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);}
+  function explode(){if(shown)return;shown=true;stage.classList.add('in');
+    if(reduce){draw();return;}setTimeout(draw,1050);}
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){explode();io.disconnect();}});},{threshold:.35});
+    io.observe(stage);
+  }else explode();
+  window.addEventListener('resize',redraw,{passive:true});
+  window.addEventListener('scroll',redraw,{passive:true});
 })();
 </script>
 
