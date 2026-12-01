@@ -29,8 +29,8 @@
   --mark-ink:#4a3a00;
   --good:#2FA157;
   /* Terminal (its own dark world, constant in both themes) */
-  --term-bg:#0E131A;
-  --term-bg2:#161D27;
+  --term-bg:#0F1217;
+  --term-bg2:#181D25;
   --term-fg:#E7ECF2;
   --term-dim:#8491A1;
   --term-green:#6FD38A;
@@ -131,7 +131,8 @@ h1.head .l2{animation-delay:.24s}
   opacity:0;transform:translateY(12px);animation:rise .8s .46s forwards cubic-bezier(.2,.7,.2,1)}
 .install-field{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
   padding:6px 6px 6px 16px;font-family:var(--font-mono);font-size:13.5px;color:var(--ink-soft)}
-.install-field .cmd{color:var(--ink);white-space:nowrap}
+.install-field{max-width:100%;min-width:0}
+.install-field .cmd{color:var(--ink);white-space:nowrap;min-width:0;overflow-x:auto}
 .install-field .cmd .fade{color:var(--muted)}
 .copybtn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;border:1px solid var(--line);
   background:var(--bg);cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;color:var(--ink);transition:.18s;white-space:nowrap}
@@ -145,28 +146,44 @@ h1.head .l2{animation-delay:.24s}
 .works .gh{display:inline-flex;align-items:center;gap:6px;color:var(--ink-soft);font-weight:600}
 
 /* soft orange glow field behind the terminal (replaces Archify's concentric arcs) */
-.arcs{position:absolute;left:50%;top:320px;transform:translateX(-50%);width:980px;max-width:140vw;height:640px;z-index:0;pointer-events:none;
+.arcs{position:absolute;left:50%;top:320px;transform:translateX(-50%);width:980px;max-width:100vw;height:640px;z-index:0;pointer-events:none;
   background:radial-gradient(ellipse 58% 52% at 50% 36%,var(--glow),transparent 70%);filter:blur(6px)}
 
 /* ── TERMINAL (centerpiece) ── */
-.stage{position:relative;z-index:2;margin:52px auto 0;max-width:1000px;
+.stage{position:relative;z-index:2;margin:52px auto 0;max-width:1100px;
   opacity:0;transform:translateY(26px) scale(.985);animation:rise .9s .56s forwards cubic-bezier(.2,.7,.2,1)}
-.term{background:var(--term-bg);border-radius:18px;overflow:hidden;
-  box-shadow:0 2px 0 rgba(255,255,255,.04) inset,0 34px 70px -28px rgba(10,15,22,.55),0 0 0 1px rgba(0,0,0,.25);
+.term{background:var(--term-bg);border:1px solid #37414d;border-radius:10px;overflow:hidden;
+  box-shadow:0 2px 0 rgba(255,255,255,.04) inset,0 34px 70px -28px rgba(10,15,22,.55);
   color:var(--term-fg);font-family:var(--font-mono)}
-.term-bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:12px 15px 8px;background:var(--term-bg2);border-bottom:1px solid var(--term-line)}
+.term-bar{display:flex;align-items:center;gap:14px;padding:13px 18px;background:var(--term-bg2);border-bottom:1px solid var(--term-line)}
+.term-session{margin-left:auto;font-size:11px;color:var(--term-dim)}
+.demo-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;margin-bottom:4px;text-align:left}
+.demo-controls .term-tabs{flex:1;min-width:0;padding:0}
+.demo-controls .ttab{color:var(--ink-soft);font-family:var(--font-body)}
+.demo-controls .ttab:hover{background:var(--bg2);color:var(--ink)}
+.demo-controls .ttab[aria-selected="true"]{background:var(--surface);border-color:var(--line);color:var(--ink);box-shadow:0 1px 3px #00000008}
+.demo-controls .more-toggle{color:var(--ink-soft);border-color:var(--line);background:transparent;font-family:var(--font-body)}
+.demo-controls .extra-tabs{flex-wrap:wrap}
+.demo-controls .group-title{color:var(--muted)}
 .lights{display:flex;gap:8px}
 .lights i{width:12px;height:12px;border-radius:50%;display:block}
 .lights i:nth-child(1){background:#F15B50}.lights i:nth-child(2){background:#F5BD4F}.lights i:nth-child(3){background:#61C454}
 .term-title{font-size:12.5px;color:var(--term-dim);display:flex;align-items:center;gap:8px}
 .term-title b{color:var(--term-fg);font-weight:500}
-.term-tabs{flex:1 0 100%;display:flex;align-items:center;gap:4px;overflow-x:auto;white-space:nowrap;scrollbar-width:thin;padding-bottom:3px}
-.tab-group-label{font-size:10px;color:var(--term-dim);text-transform:uppercase;letter-spacing:.1em;padding:0 7px 0 14px;border-left:1px solid var(--term-line)}
+.term-tabs{flex:1 0 100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px;white-space:nowrap;padding-bottom:3px}
+.more-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:8px;
+  border:1px solid var(--term-line);background:rgba(255,255,255,.04);color:var(--term-fg);font:500 12px var(--font-mono);cursor:pointer}
+.more-toggle:hover,.more-toggle:focus-visible{border-color:var(--accent);outline-color:var(--accent)}
+.more-toggle.has-selection{border-color:rgba(246,121,60,.4);color:var(--accent)}
+.more-toggle .chev{transition:transform 180ms cubic-bezier(.23,1,.32,1)}
+.more-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.extra-tabs{display:flex;align-items:center;gap:4px;flex:1 0 100%;padding-top:9px;margin-top:7px;border-top:1px solid var(--term-line)}
+.extra-tabs .group-title{color:var(--term-dim);font:700 10px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;margin-right:6px}
 .ttab{padding:6px 11px;border-radius:8px;font-size:12px;font-weight:500;color:var(--term-dim);cursor:pointer;
   border:1px solid transparent;background:transparent;font-family:inherit;transition:.18s;white-space:nowrap}
 .ttab:hover{color:var(--term-fg);background:rgba(255,255,255,.05)}
 .ttab[aria-selected="true"]{color:var(--term-fg);background:rgba(227,90,28,.16);border-color:rgba(246,121,60,.4)}
-.term-body{padding:20px 22px 24px;min-height:360px;font-size:13.5px;line-height:1.65;position:relative}
+.term-body{padding:24px 26px 30px;min-height:420px;font-size:13.5px;line-height:1.65;position:relative}
 .prompt-line{display:flex;gap:9px;flex-wrap:wrap;align-items:baseline}
 .sig{color:var(--accent);font-weight:700;flex:none}
 .typed{color:var(--term-fg)}
@@ -181,7 +198,10 @@ h1.head .l2{animation-delay:.24s}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* live prompt: a real input so visitors can type commands */
-.tprompt{display:flex;align-items:center;gap:9px;padding:12px 22px 14px;background:var(--term-bg2);border-top:1px solid var(--term-line);cursor:text}
+.tprompt{display:flex;align-items:center;gap:12px;margin:0 24px;padding:18px 0;background:var(--term-bg);border-top:1px solid #6b7078;border-bottom:1px solid #6b7078;cursor:text}
+.term-submit{width:32px;height:32px;flex:none;border:1px solid #464c55;border-radius:6px;background:#252a32;color:var(--term-fg);font:20px var(--font-mono);cursor:pointer}
+.term-submit:hover{border-color:var(--term-green)}
+.term-status{display:flex;justify-content:space-between;gap:12px;padding:10px 24px;color:var(--term-dim);font-size:10px;text-align:left}
 .tprompt .ps{color:var(--accent);font-weight:700;flex:none;font-size:13.5px}
 .tprompt input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--term-fg);font:inherit;font-size:13.5px;
   caret-color:var(--term-green);padding:2px 0}
@@ -200,10 +220,10 @@ h1.head .l2{animation-delay:.24s}
 .ev-head{display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--term-line);font-size:11.5px;color:var(--term-dim);font-family:var(--font-mono)}
 .ev-head .pageno{margin-left:auto;color:var(--term-fg)}
 .ev-dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
-.answer{color:var(--term-fg);font-family:var(--font-body);font-size:14px;line-height:1.65;margin:0 0 12px}
+.answer{color:var(--term-fg);font-family:var(--font-mono);font-size:13px;line-height:1.8;margin:0 0 20px}
 .answer .q{color:var(--term-dim)}
 .answer b{color:#fff;font-weight:600}
-.cnum{color:var(--accent);font-family:var(--font-mono);font-size:10px;font-weight:700;vertical-align:super}
+.cnum{color:#D5A1ED;font-family:var(--font-mono);font-size:10px;font-weight:700;vertical-align:super}
 .verdict{display:flex;align-items:flex-start;gap:8px;font-size:12px;font-family:var(--font-mono);margin:10px 12px;line-height:1.5}
 .verdict.ok{color:var(--term-green)}.verdict.no{color:#F2714E}
 .verdict .mk{font-weight:700;flex:none}
@@ -322,11 +342,81 @@ h1.head .l2{animation-delay:.24s}
 .diff-row:last-child{border-bottom:0}
 .diff-row .f{color:#6fb4f2;font-weight:700}
 .diff-row .d{color:var(--term-fg)}
-.diff-row .ln{color:var(--accent);cursor:pointer}
+.diff-row .ln{color:#D5A1ED;cursor:pointer;border:0;background:transparent;padding:0;font:inherit;text-decoration:underline;text-underline-offset:3px}
+.diff-row .ln:focus-visible{outline:2px solid #D5A1ED;outline-offset:4px;border-radius:2px}
 .diff-row .ln:hover{text-decoration:underline}
 .diff-row .pl{color:var(--term-green)}.diff-row .mi{color:#F2714E}
 .diff-foot{font-size:10.5px;color:var(--term-dim);margin-top:12px;display:flex;align-items:center;gap:8px}
 .diff-foot .dstop{color:var(--term-green);font-size:9px;line-height:1}
+
+/* Source and annotation panes, matching the native evidence viewer. */
+.code-workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);background:var(--term-bg);min-height:230px}
+.workspace-note{align-self:center;margin:20px 16px;border:1px solid #86CC91;border-radius:6px;overflow:hidden;background:#121820}
+.workspace-note .code-finding{margin:0;padding:16px;border:0;font-size:12px}
+.workspace-note .code-finding b{display:block;color:#86CC91;margin-bottom:10px;font-size:11px;letter-spacing:.04em}
+.note-footer{padding:7px 14px;background:#7DBF89;color:#0f1913;font-size:10px;font-weight:700}
+.code-workspace .code-evidence{margin:0;border:0;border-right:1px solid var(--term-line);border-radius:0;background:var(--term-bg)}
+.code-workspace .code-lines{padding:28px 0}
+.code-workspace .code-evidence .code-head{background:var(--term-bg2);border-color:var(--term-line)}
+.code-workspace .code-evidence .code-head b{color:#D5A1ED}
+.code-workspace .code-evidence .code-line.flag{background:#23352b;border-left-color:#86CC91}
+.code-workspace .code-evidence .code-line .hl{color:#D5A1ED}
+.syn-key{color:#C6A0EF}.syn-fn{color:#E5CE82}.syn-comment{color:var(--term-dim)}
+@media(max-width:700px){.code-workspace{grid-template-columns:minmax(0,1fr)}.code-workspace .code-evidence{border-right:0;border-bottom:1px solid var(--term-line)}.workspace-note{margin:14px}.term-session{display:none}.term-body{padding:20px 14px;min-height:360px}.term-status{padding:10px 14px}.tprompt{margin:0 14px}.term-status span:last-child{display:none}.demo-controls{align-items:flex-start}.demo-controls .term-tabs{flex-basis:100%}.demo-controls .more-toggle{margin-left:0}}
+
+.evidence-dialog .code-lines{font-size:11px}
+.evidence-dialog .source-viewer{border:0}
+.evidence-dialog .evidence-help{font-size:10px}
+
+/* Inline demos use the same command → answer → evidence layout. */
+.term-body .source-viewer .code-lines{height:auto;min-height:250px;max-height:340px}
+.term-body .source-viewer .evidence-list{max-height:none;overflow:visible;gap:14px}
+.term-body .source-viewer .evidence-card-title{font-size:11px}
+.term-body .source-viewer .evidence-toolbar{padding:8px 14px}
+.term-body .source-viewer .evidence-help{font-size:10px}
+@media(max-width:700px){.term-body .source-viewer .code-lines{min-height:0;max-height:none}.term-body .source-viewer .evidence-list{padding-bottom:14px}}
+
+/* Native citation modal contains focus and closes with Escape. */
+.evidence-dialog{width:min(920px,calc(100vw - 32px));max-height:85dvh;padding:0;border:1px solid #46505e;border-radius:12px;background:var(--term-bg);color:var(--term-fg);box-shadow:0 30px 100px #0008;font-family:var(--font-mono)}
+.evidence-dialog::backdrop{background:#060a10b8;backdrop-filter:blur(5px)}
+.evidence-dialog-bar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;background:var(--term-bg2);border-bottom:1px solid var(--term-line)}
+.evidence-dialog-bar h2{margin:0;font:500 14px var(--font-mono)}
+.evidence-dialog-close{border:1px solid var(--term-line);border-radius:5px;padding:6px 10px;color:var(--term-fg);background:transparent;font:12px var(--font-mono);cursor:pointer}
+.evidence-dialog-content{padding:18px}
+.evidence-dialog-content .pdf{padding:28px;font-size:15px;line-height:1.9}
+.evidence-dialog-content .pdf h4{font-size:18px}
+.evidence-dialog-content .pdfwrap{margin:0;min-height:340px}
+.evidence-dialog-note{margin:16px 0;color:var(--term-dim);font-size:11px;line-height:1.7}
+html:has(.evidence-dialog[open]){overflow:hidden}
+@media(max-width:540px){.evidence-dialog-content{padding:12px}.evidence-dialog-content .pdf{padding:16px;font-size:13px}.evidence-dialog-bar{padding:12px}}
+
+/* Focusable source evidence: local scrolling keeps the page stationary. */
+.source-viewer:focus-visible{outline:2px solid #C49AE5;outline-offset:3px}
+.evidence-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--term-line);font-size:11px;color:var(--term-dim)}
+.evidence-counter{margin-left:auto;color:var(--term-fg)}
+.evidence-toolbar button{border:1px solid var(--term-line);background:transparent;color:var(--term-fg);border-radius:4px;padding:3px 9px;cursor:pointer}
+.source-viewer .code-workspace{position:relative;isolation:isolate;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);column-gap:42px}
+.source-viewer .evidence-list{padding-left:0}
+.evidence-connectors{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:hidden}
+.evidence-connector{fill:none;stroke-linecap:square;stroke-linejoin:miter;vector-effect:non-scaling-stroke}
+.source-viewer .code-line[data-annotated]{cursor:pointer}
+.source-viewer .code-line[data-annotated]:hover{background:#ffffff08}
+.source-viewer .code-line.selected-evidence:hover{background:color-mix(in srgb,var(--evidence-color) 17%,transparent)}
+.source-viewer .code-lines{position:relative;height:460px;overflow:auto;padding:16px 0;scrollbar-width:thin;scrollbar-color:#46505e transparent}
+.source-viewer .code-line{border-left:3px solid transparent;padding-left:8px;line-height:1.9}
+.source-viewer .code-line.selected-evidence{border-left-color:var(--evidence-color);background:color-mix(in srgb,var(--evidence-color) 17%,transparent)}
+.source-marks{width:36px;flex:none;display:inline-flex;gap:2px;align-items:center}
+.source-badge{background:var(--evidence-color);color:#10151c;font-size:9px;line-height:15px;min-width:14px;text-align:center;border-radius:3px}
+.syn-string{color:#A8CC91}
+.evidence-list{position:relative;min-width:0;max-height:500px;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
+.evidence-card{display:block;flex:none;width:100%;padding:0;text-align:left;border:1px solid var(--term-line);border-radius:6px;background:#121820;color:var(--term-fg);font:12px/1.75 var(--font-mono);cursor:pointer;overflow:hidden}
+.evidence-card[aria-pressed="true"]{border-color:var(--evidence-color);box-shadow:0 0 0 1px var(--evidence-color)}
+.evidence-card:focus-visible,.evidence-toolbar button:focus-visible{outline:2px solid var(--evidence-color,#C49AE5);outline-offset:3px}
+.evidence-card-title{display:block;padding:13px 14px 0;color:var(--evidence-color);font-size:11px;font-weight:700;text-transform:uppercase}
+.evidence-card-text{display:block;padding:10px 14px 14px}
+.evidence-card-source{display:block;padding:6px 14px;background:color-mix(in srgb,var(--evidence-color) 75%,#121820);color:#0f141a;font-size:10px;font-weight:700}
+.evidence-help{padding:10px 14px;border-top:1px solid var(--term-line);font-size:10px;color:var(--term-dim)}
+@media(max-width:700px){.source-viewer .code-workspace{grid-template-columns:minmax(0,1fr);column-gap:0;row-gap:24px}.source-viewer .evidence-list{padding-left:24px}.source-viewer .code-lines{height:320px}.evidence-list{max-height:300px}.evidence-toolbar{font-size:10px}.source-marks{width:25px}}
 
 /* focused code-finding demos */
 .code-evidence{margin:12px;background:#0a0f16;border:1px solid #33475a;border-radius:8px;overflow:hidden;font-family:var(--font-mono)}
@@ -340,6 +430,9 @@ h1.head .l2{animation-delay:.24s}
 .code-evidence .code-line .hl{color:#ffc08a}
 .code-finding{margin:12px;padding:10px 13px;border-left:2px solid var(--accent);color:#d9e6ef;font:12px/1.65 var(--font-mono)}
 .code-finding b{color:#ffb270}
+.arrow-capture{margin:12px;background:#000;border:1px solid var(--term-line);border-radius:6px;overflow:hidden}
+.arrow-capture img{display:block;width:100%;height:auto}
+.arrow-capture figcaption{padding:12px 14px;background:var(--term-bg);color:var(--term-dim);font:11px/1.7 var(--font-mono)}
 .arrow-preview{position:relative;margin:12px;border:1px solid #415164;border-radius:10px;overflow:hidden;background:#f4f6f8;color:#17212a;
   min-height:228px;font-family:var(--font-body)}
 .arrow-top{padding:10px 14px;background:#e1e7ed;border-bottom:1px solid #bdc9d3;font:11px var(--font-mono)}
@@ -375,6 +468,7 @@ section{position:relative;z-index:1}
   .pill,h1.head .l1,h1.head .l2,.sub,.hero-actions,.stage,.works{animation:none!important;opacity:1!important;transform:none!important}}
 
 .features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.features.primary-features{grid-template-columns:repeat(4,minmax(0,1fr))}
 .feature-group-label{font:700 11px var(--font-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 17px}
 .feature-group-label.secondary{margin-top:44px}
 .features.side-features .feat{background:color-mix(in srgb,var(--surface) 70%,var(--bg2))}
@@ -394,8 +488,18 @@ section{position:relative;z-index:1}
 .feat .mono-ex:hover .mx-cp{color:var(--accent-ink)}
 .feat .mono-ex.copied{border-color:var(--good);color:var(--good)}
 .feat .mono-ex.copied .mx-cp{color:var(--good)}
+.feature-more{margin-top:23px}
+.feature-more summary{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 18px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);cursor:pointer;
+  list-style:none;font:600 14px var(--font-body)}
+.feature-more summary::-webkit-details-marker{display:none}
+.feature-more summary:hover,.feature-more summary:focus-visible{border-color:var(--accent);outline-color:var(--accent)}
+.feature-more summary .chev{color:var(--accent-ink);transition:transform 180ms cubic-bezier(.23,1,.32,1)}
+.feature-more[open] summary .chev{transform:rotate(180deg)}
+.feature-more .features{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+@media (max-width:960px){.features.primary-features{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:820px){.features{grid-template-columns:1fr 1fr}}
-@media (max-width:540px){.features{grid-template-columns:1fr}}
+@media (max-width:540px){.features,.features.primary-features,.feature-more .features{grid-template-columns:1fr}.term-tabs{gap:3px}.ttab{padding:6px 8px;font-size:11px}}
 
 /* Pi workflow: explanation and tracking are separate jobs. */
 .pi-band{background:var(--bg2);border-block:1px solid var(--line)}
@@ -818,34 +922,47 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
         <h3 id="demoTitle">Find the bug. See the exact line.</h3>
         <p class="dc-sub" id="demoSub">A concrete finding, its source, and the reason it breaks.</p>
       </div>
-      <div class="term" role="group" aria-label="PageGuide interactive demo">
-        <div class="term-bar">
-          <span class="lights"><i></i><i></i><i></i></span>
-          <span class="term-title"><b>pageguide</b> — /pg</span>
+      <div class="demo-controls" aria-label="Choose a workflow">
           <div class="term-tabs" role="tablist" aria-label="Demo examples">
             <button class="ttab" role="tab" aria-selected="true" data-demo="bug">Find the bug</button>
             <button class="ttab" role="tab" aria-selected="false" data-demo="redundant">Redundant code</button>
             <button class="ttab" role="tab" aria-selected="false" data-demo="code">Explain code</button>
             <button class="ttab" role="tab" aria-selected="false" data-demo="dash">Track agents</button>
-            <button class="ttab" role="tab" aria-selected="false" data-demo="diff">Git diff</button>
-            <span class="tab-group-label" aria-hidden="true">Also</span>
-            <button class="ttab" role="tab" aria-selected="false" data-demo="pdf">PDF</button>
-            <button class="ttab" role="tab" aria-selected="false" data-demo="web">Website</button>
-            <button class="ttab" role="tab" aria-selected="false" data-demo="arrow">Big arrow</button>
           </div>
+            <button class="more-toggle" id="moreDemos" type="button" aria-expanded="false" aria-controls="extraTabs extraChips"><span id="moreDemosLabel">4 more workflows</span> <span class="chev" aria-hidden="true">⌄</span></button>
+            <div class="extra-tabs" id="extraTabs" role="tablist" aria-label="More demo examples" hidden>
+              <span class="group-title" aria-hidden="true">Also</span>
+              <button class="ttab" role="tab" aria-selected="false" data-demo="diff">Git diff</button>
+              <button class="ttab" role="tab" aria-selected="false" data-demo="pdf">PDF</button>
+              <button class="ttab" role="tab" aria-selected="false" data-demo="web">Website</button>
+              <button class="ttab" role="tab" aria-selected="false" data-demo="arrow">Big arrow</button>
+            </div>
+      </div>
+      <div class="term" role="group" aria-label="PageGuide interactive demo">
+        <div class="term-bar">
+          <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="term-title" id="sessionTitle"><b>pageguide</b> — ~/workspace</span>
+          <span class="term-session">interactive preview · not a live shell</span>
         </div>
         <div class="term-body" id="termBody"></div>
         <form class="tprompt" id="tprompt" autocomplete="off">
-          <span class="ps" aria-hidden="true">$</span>
-          <input id="tinput" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Type a command" placeholder="type a command · try /pg find the bug, pg diff --watch">
+          <span class="ps" aria-hidden="true">❯</span>
+          <input id="tinput" type="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Type a command" placeholder="Ask PageGuide… or type help">
+          <button class="term-submit" type="submit" aria-label="Run demo command">↑</button>
         </form>
+        <div class="term-status"><span>No files changed · illustrative demo</span><span>↑ ↓ history · Tab complete · Enter run</span></div>
       </div>
       <div class="chips" id="chips">
-        <button class="chip" data-demo="bug"><span class="s">/pg</span> find the bug in retry.py</button>
+        <button class="chip" data-demo="bug"><span class="s">/pg</span> find the bug in voting.py</button>
         <button class="chip" data-demo="redundant"><span class="s">/pg</span> find redundant code</button>
         <button class="chip" data-demo="code"><span class="s">/pg</span> explain the code in this repo</button>
         <button class="chip" data-demo="dash">pg dashboard</button>
+      </div>
+      <div class="chips extra-chips" id="extraChips" hidden>
         <button class="chip" data-demo="diff">pg diff <span class="s">--watch</span></button>
+        <button class="chip" data-demo="pdf"><span class="s">/pg</span> cite a PDF</button>
+        <button class="chip" data-demo="web"><span class="s">/pg</span> find on a site</button>
+        <button class="chip" data-demo="arrow"><span class="s">/pg</span> show me the next step</button>
       </div>
     </div>
   </section>
@@ -1002,13 +1119,13 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
       <h2>Start with your code. <span class="ital">Follow the evidence.</span></h2>
       <p>Find a bug, spot repeated code, understand a system, and keep track of what your agents changed.</p>
     </div>
-    <p class="feature-group-label reveal">Core workflows / 01–05</p>
-    <div class="features">
+    <p class="feature-group-label reveal">Core workflows / 01–04</p>
+    <div class="features primary-features">
       <article class="feat reveal">
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 8h8v9H8zM9 5V3m6 2V3M4 9H2m20 0h-2M4 15H2m20 0h-2M7 20l-2 2m12-2 2 2"/></svg></div>
         <h3>Find the bug</h3>
         <p>Ask why something fails. Get the specific line, the condition that triggers it, and a cited explanation you can inspect.</p>
-        <button class="mono-ex" data-copy="/pg find the bug in retry.py" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> find the bug in retry.py</span><span class="mx-cp">⧉</span></button>
+        <button class="mono-ex" data-copy="/pg find the bug in voting.py" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> find the bug in voting.py</span><span class="mx-cp">⧉</span></button>
       </article>
       <article class="feat reveal">
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="12" height="12" rx="2"/><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M12 12h6m-6 4h4"/></svg></div>
@@ -1028,15 +1145,16 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
         <p>See the evidence each agent produced, labeled by agent, repository and branch, so parallel work is easier to review.</p>
         <button class="mono-ex" data-copy="pg dashboard" aria-label="Copy command"><span class="mx-t">pg dashboard</span><span class="mx-cp">⧉</span></button>
       </article>
+    </div>
+    <details class="feature-more">
+      <summary><span class="feature-more-label">Show 4 more features</span> <span class="chev" aria-hidden="true">⌄</span></summary>
+      <div class="features side-features">
       <article class="feat reveal">
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17 2 2 0 1 1-4 0 1.65 1.65 0 0 0-2.82-1.17l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.37.57.6 1 .6H21a2 2 0 1 1 0 4h-.09c-.43 0-.86.23-1 .6Z"/></svg></div>
         <h3>Git diff</h3>
         <p><code>pg diff --watch</code> keeps a plain-language summary of your working tree — one cited bullet per changed file, each linking to the exact lines. It never edits or commits.</p>
         <button class="mono-ex" data-copy="pg diff --watch" aria-label="Copy command"><span class="mx-t">pg diff <span class="s">--watch</span></span><span class="mx-cp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></span></button>
       </article>
-    </div>
-    <p class="feature-group-label secondary reveal">Also available / sources &amp; guidance</p>
-    <div class="features side-features">
       <article class="feat reveal">
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h4"/></svg></div>
         <h3>Cite PDFs &amp; papers</h3>
@@ -1053,9 +1171,10 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17 17 7M8 7h9v9"/></svg></div>
         <h3>Big arrow on screen</h3>
         <p>Ask "how do I…" and PageGuide draws a big arrow on your screen, one control at a time. Nothing is clicked for you; every step is saved as a shot.</p>
-        <button class="mono-ex" data-copy="/pg show me step by step how to add a filter in Numbers" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> show me step by step how to add a filter in Numbers</span><span class="mx-cp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></span></button>
+        <button class="mono-ex" data-copy="/pg show me how to collapse a note in Stickies" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> show me how to collapse a note in Stickies</span><span class="mx-cp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></span></button>
       </article>
-    </div>
+      </div>
+    </details>
   </section>
 
   <!-- ── PI WORKFLOWS ── -->
@@ -1152,7 +1271,7 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
       <h2 class="cta-head">Don't trust the answer.<br><span class="cta-ac">See the proof.</span></h2>
       <p class="cta-sub">One command adds <code>/pg</code> to your agent — your next bug finding, code explanation, or citation is a prompt away.</p>
       <div class="cta-term" aria-hidden="true">
-        <span class="cta-sig">$ /pg</span><span class="cta-typed">find the bug in retry.py and cite the line</span><span class="cta-cur"></span>
+        <span class="cta-sig">$ /pg</span><span class="cta-typed">find the bug in voting.py and cite the line</span><span class="cta-cur"></span>
       </div>
       <div class="cta-actions">
         <a class="cta-btn ember btn-lg" href="#install"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>Install the skill</a>
@@ -1336,47 +1455,205 @@ function showToast(msg){try{
   var body=document.getElementById('termBody');
   var tabs=document.querySelectorAll('.ttab');
   var chips=document.querySelectorAll('.chip');
+  var moreBtn=document.getElementById('moreDemos');
+  var extraTabs=document.getElementById('extraTabs'),extraChips=document.getElementById('extraChips');
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var runId=0,mapResize;
+  var runId=0,mapResize,sourceWiresCleanup=null;
+  var citationDialog=document.createElement('dialog');
+  citationDialog.className='evidence-dialog';
+  citationDialog.setAttribute('aria-labelledby','citationDialogTitle');
+  citationDialog.innerHTML='<div class="evidence-dialog-bar"><h2 id="citationDialogTitle">PageGuide Evidence</h2><button type="button" class="evidence-dialog-close" aria-label="Close evidence">Esc · Close ×</button></div><div class="evidence-dialog-content"></div>';
+  document.body.appendChild(citationDialog);
+  citationDialog.querySelector('.evidence-dialog-close').addEventListener('click',function(){citationDialog.close();});
+  citationDialog.addEventListener('close',function(){if(sourceWiresCleanup){sourceWiresCleanup();sourceWiresCleanup=null;}});
+  citationDialog.addEventListener('click',function(e){if(e.target!==citationDialog)return;var r=citationDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)citationDialog.close();});
+  document.addEventListener('click',function(e){
+    var agentCitation=e.target.closest('[data-open-evidence]');
+    if(agentCitation){e.preventDefault();openEvidence(agentCitation.dataset.openEvidence,Number(agentCitation.dataset.evidenceIndex||0));return;}
+    var citation=e.target.closest('.cite-chip');if(!citation)return;
+    e.preventDefault();
+    var evidence=citation.closest('.ev'),source=evidence&&evidence.querySelector('.pdfwrap');
+    if(!source)return;
+    var content=citationDialog.querySelector('.evidence-dialog-content');content.replaceChildren();
+    var heading=document.createElement('p');heading.className='evidence-dialog-note';heading.textContent='pageguide.pdf · page 1 · citation [1]';content.appendChild(heading);
+    var preview=source.cloneNode(true);preview.querySelectorAll('[id]').forEach(function(el){el.removeAttribute('id');});preview.querySelectorAll('.hl').forEach(function(el){el.classList.add('lit');});content.appendChild(preview);
+    var note=document.createElement('p');note.className='evidence-dialog-note';note.textContent='Illustrative citation preview from this demo, not a loaded PDF document. The highlighted words show the passage supporting the answer.';content.appendChild(note);
+    citationDialog.showModal();
+  });
+  function setMore(open){extraTabs.hidden=!open;extraChips.hidden=!open;moreBtn.setAttribute('aria-expanded',open?'true':'false');document.getElementById('moreDemosLabel').textContent=open?'Fewer workflows':'4 more workflows';if(open&&!extraTabs.querySelector('[aria-selected="true"]'))extraTabs.querySelector('.ttab').tabIndex=0;}
+  document.querySelector('.feature-more').addEventListener('toggle',function(){this.querySelector('.feature-more-label').textContent=this.open?'Hide extra features':'Show 4 more features';});
+  moreBtn.addEventListener('click',function(){setMore(extraTabs.hidden);});
+
+  // Small, readable examples: the finding and its evidence are visible together.
+  var SOURCE_DEMOS={
+    bug:{file:'src/voting.py',summary:'An 18-year-old is incorrectly rejected. Change > to >= so age 18 is included.',lines:[
+      '# People aged 18 and over can vote.',
+      'def can_vote(age):',
+      '    return age > 18',
+      '',
+      'print(can_vote(18))',
+      '# Expected: True',
+      '# Actual:   False'
+    ],notes:[
+      {start:2,end:3,title:'The bug',text:'> 18 means older than 18. It leaves out someone who is exactly 18. Use >= 18 instead.',color:'#C49AE5'},
+      {start:5,end:7,title:'An easy way to check',text:'Calling can_vote(18) returns False, but it should return True.',color:'#86CC91'}]},
+    redundant:{file:'src/names.py',summary:'Both helpers do exactly the same thing. Keep one shared helper instead of maintaining two copies.',lines:[
+      'def welcome_name(name):',
+      '    return name.strip().title()',
+      '',
+      'def receipt_name(name):',
+      '    return name.strip().title()',
+      '',
+      'print(welcome_name(" sam "))',
+      'print(receipt_name(" sam "))',
+      '# Both print: Sam'
+    ],notes:[
+      {start:1,end:2,title:'First copy',text:'Removes extra spaces and capitalizes the name: " sam " becomes "Sam".',color:'#C49AE5'},
+      {start:4,end:5,title:'Same work, repeated',text:'This does the identical job. Both callers can use one format_name() helper.',color:'#7FB1E8'}]}
+  };
+  SOURCE_DEMOS.authdiff={file:'src/auth.py',startLine:18,summary:'Illustrative changed source: consume the old refresh token before issuing a replacement.',lines:[
+    'def rotate_refresh_token(db, raw_token: str) -> dict:',
+    '    token_hash = hash_token(raw_token)',
+    '    # Atomically consume only an unexpired, unused token.',
+    '    record = db.consume_refresh_token(token_hash)',
+    '    if record is None:',
+    '        raise InvalidRefreshToken("Expired or already used")',
+    '',
+    '    replacement = create_refresh_token(record.user_id)',
+    '    db.save_refresh_token(hash_token(replacement), record.user_id)',
+    '    access_token = create_access_token(record.user_id)',
+    '    return {',
+    '        "access_token": access_token,',
+    '        "refresh_token": replacement,',
+    '    }'
+  ],notes:[
+    {start:18,end:23,title:'Consume the presented token',text:'The database operation must atomically consume an unused, unexpired token. A missing record rejects expired tokens and attempts to replay an already consumed token.',color:'#C49AE5'},
+    {start:25,end:27,title:'Issue a fresh credential',text:'A replacement refresh token is created and its hash is stored for the same user. The caller also receives a fresh access token.',color:'#7FB1E8'},
+    {start:28,end:31,title:'Return the replacement',text:'The response returns the new token, not the consumed one. This is illustrative source, not a live repository diff.',color:'#86CC91'}]};
+  SOURCE_DEMOS.testsdiff={file:'tests/test_auth.py',startLine:40,summary:'Illustrative test evidence: successful rotation, replay rejection, and acceptance of the replacement.',lines:[
+    'def test_refresh_token_rotates(client, user):',
+    '    original = login(client, user)["refresh_token"]',
+    '    rotated = client.post(',
+    '        "/auth/refresh", json={"refresh_token": original}',
+    '    )',
+    '    assert rotated.status_code == 200',
+    '    replacement = rotated.json()["refresh_token"]',
+    '    assert replacement != original',
+    '',
+    '',
+    'def test_consumed_refresh_token_cannot_be_replayed(client, user):',
+    '    original = login(client, user)["refresh_token"]',
+    '    first = client.post("/auth/refresh", json={"refresh_token": original})',
+    '    assert first.status_code == 200',
+    '',
+    '    replay = client.post(',
+    '        "/auth/refresh", json={"refresh_token": original}',
+    '    )',
+    '    assert replay.status_code == 401',
+    '',
+    '    replacement = first.json()["refresh_token"]',
+    '    second = client.post(',
+    '        "/auth/refresh", json={"refresh_token": replacement}',
+    '    )',
+    '    assert second.status_code == 200',
+    '    assert second.json()["refresh_token"] != replacement',
+    '    assert "access_token" in second.json()',
+    '    assert "refresh_token" in second.json()'
+  ],notes:[
+    {start:40,end:47,title:'Rotation returns a different token',text:'The first test checks a successful refresh response and confirms the replacement differs from the original token.',color:'#C49AE5'},
+    {start:50,end:58,title:'A consumed token cannot be replayed',text:'The original token succeeds once. Presenting that same token again must return HTTP 401.',color:'#7FB1E8'},
+    {start:60,end:67,title:'The replacement remains usable',text:'Using the replacement succeeds, rotates it again, and returns both response fields. These are illustrative assertions, not a captured test run.',color:'#86CC91'}]};
+  function sourceMarkup(key){
+    var d=SOURCE_DEMOS[key];
+    var rows=d.lines.map(function(text,i){
+      var n=i+(d.startLine||1),marks=d.notes.map(function(note,j){return n>=note.start&&n<=note.end?'<span class="source-badge" style="--evidence-color:'+note.color+'">'+(j+1)+'</span>':'';}).join('');
+      // Tokenize first, then escape each token; source text never becomes executable HTML.
+      var tokens=text.split(/("[^"\\n]*"|'[^'\\n]*'|#.*$|\b(?:def|return|if|while|try|except|raise|from|import|class|for|in|as|None)\b)/g);
+      var code=tokens.map(function(token){var cls=/^#/.test(token)?'syn-comment':/^["']/.test(token)?'syn-string':/^(def|return|if|while|try|except|raise|from|import|class|for|in|as|None)$/.test(token)?'syn-key':'';return cls?'<span class="'+cls+'">'+esc(token)+'</span>':esc(token);}).join('');
+      return '<div class="code-line"'+(marks?' data-annotated="true"':'')+' data-line="'+n+'"><span class="source-marks">'+marks+'</span><span class="lnum">'+n+'</span><span>'+code+'</span></div>';
+    }).join('');
+    var cards=d.notes.map(function(note,i){return '<button type="button" class="evidence-card" data-evidence="'+i+'" style="--evidence-color:'+note.color+'" aria-pressed="false"><span class="evidence-card-title">'+(i+1)+' · '+esc(note.title)+'</span><span class="evidence-card-text">'+esc(note.text)+'</span><span class="evidence-card-source">'+esc(d.file)+':'+note.start+'–'+note.end+'</span></button>';}).join('');
+    return '<p class="answer">'+esc(d.summary)+'</p><section class="ev source-viewer" tabindex="0" aria-label="Illustrative code evidence. Tab to cycle findings; Escape to leave."><div class="ev-head"><span class="ev-dot"></span>PAGEGUIDE / CODE WORKSPACE<span class="pageno">illustrative example</span></div><div class="evidence-toolbar"><span>'+esc(d.file)+' · '+d.lines.length+' lines</span><span class="evidence-counter" aria-live="polite">Evidence 1 of '+d.notes.length+'</span><button type="button" data-evidence-step="-1" aria-label="Previous evidence">←</button><button type="button" data-evidence-step="1" aria-label="Next evidence">→</button></div><div class="code-workspace"><div class="code-evidence"><div class="code-head"><b>'+esc(d.file)+'</b><span>Python · read only</span></div><div class="code-lines" tabindex="0" role="region" aria-label="Source code; scroll horizontally for long lines">'+rows+'</div></div><aside class="evidence-list" aria-label="Source annotations">'+cards+'</aside></div><div class="evidence-help">Tab / Shift+Tab cycle evidence · colored arrows connect notes to source lines · Esc leaves evidence</div></section>';
+  }
+  function initSourceEvidence(key,root){
+    var viewer=(root||body).querySelector('.source-viewer'),d=SOURCE_DEMOS[key];if(!viewer)return;
+    if(sourceWiresCleanup)sourceWiresCleanup();
+    var cards=Array.from(viewer.querySelectorAll('.evidence-card')),index=0;
+    var workspace=viewer.querySelector('.code-workspace'),codePane=viewer.querySelector('.code-lines'),notePane=viewer.querySelector('.evidence-list');
+    var svgNS='http://www.w3.org/2000/svg',wires=document.createElementNS(svgNS,'svg');
+    wires.classList.add('evidence-connectors');wires.setAttribute('aria-hidden','true');workspace.appendChild(wires);
+    var frame=0;
+    function scheduleWires(){if(!frame)frame=requestAnimationFrame(drawWires);}
+    function drawWires(){
+      frame=0;if(!viewer.isConnected)return;
+      var bounds=workspace.getBoundingClientRect(),codeBounds=codePane.getBoundingClientRect(),noteBounds=notePane.getBoundingClientRect();
+      if(!bounds.width||!bounds.height)return;
+      wires.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);wires.replaceChildren();
+      var stacked=noteBounds.top>=codeBounds.bottom;
+      d.notes.forEach(function(note,i){
+        var first=viewer.querySelector('[data-line="'+note.start+'"]').getBoundingClientRect(),last=viewer.querySelector('[data-line="'+note.end+'"]').getBoundingClientRect();
+        var card=cards[i].getBoundingClientRect(),title=cards[i].querySelector('.evidence-card-title').getBoundingClientRect();
+        // Never connect to an unrelated visible line when its evidence is off-screen.
+        if(last.bottom<=codeBounds.top||first.top>=codeBounds.bottom||card.bottom<=noteBounds.top||card.top>=noteBounds.bottom)return;
+        var sy=(Math.max(first.top,codeBounds.top+3)+Math.min(last.bottom,codeBounds.bottom-3))/2-bounds.top;
+        var ey=Math.max(noteBounds.top+8,Math.min(title.top+title.height/2,noteBounds.bottom-8))-bounds.top;
+        var sx=codeBounds.right-bounds.left-5,ex=card.left-bounds.left-3;
+        var active=i===index,elbow=sx+12+i*7;
+        var route=stacked?'M '+sx+' '+sy+' H '+(bounds.width-9)+' V '+(codeBounds.bottom-bounds.top+12)+' H 12 V '+ey+' H '+ex:'M '+sx+' '+sy+' H '+elbow+' V '+ey+' H '+ex;
+        var group=document.createElementNS(svgNS,'g');group.dataset.connection=String(i);group.setAttribute('opacity',active?'1':'.4');group.setAttribute('stroke',note.color);group.setAttribute('stroke-width',active?'2':'1.25');
+        var path=document.createElementNS(svgNS,'path');path.classList.add('evidence-connector');path.setAttribute('d',route);group.appendChild(path);
+        var dot=document.createElementNS(svgNS,'rect');dot.setAttribute('x',sx-2);dot.setAttribute('y',sy-2);dot.setAttribute('width','4');dot.setAttribute('height','4');dot.setAttribute('fill',note.color);dot.setAttribute('stroke','none');group.appendChild(dot);
+        var arrow=document.createElementNS(svgNS,'path');arrow.setAttribute('d','M '+(ex-6)+' '+(ey-4)+' L '+ex+' '+ey+' L '+(ex-6)+' '+(ey+4));arrow.setAttribute('fill','none');group.appendChild(arrow);wires.appendChild(group);
+      });
+    }
+    codePane.addEventListener('scroll',scheduleWires,{passive:true});notePane.addEventListener('scroll',scheduleWires,{passive:true});
+    window.addEventListener('resize',scheduleWires,{passive:true});
+    var observer=new ResizeObserver(scheduleWires);observer.observe(workspace);observer.observe(notePane);cards.forEach(function(card){observer.observe(card);});
+    sourceWiresCleanup=function(){cancelAnimationFrame(frame);observer.disconnect();codePane.removeEventListener('scroll',scheduleWires);notePane.removeEventListener('scroll',scheduleWires);window.removeEventListener('resize',scheduleWires);wires.remove();};
+    if(document.fonts)document.fonts.ready.then(scheduleWires);
+    function activate(next,focus,scroll){
+      index=(next+cards.length)%cards.length;var note=d.notes[index];
+      cards.forEach(function(card,i){card.setAttribute('aria-pressed',i===index?'true':'false');});
+      viewer.querySelector('.evidence-counter').textContent='Evidence '+(index+1)+' of '+cards.length;
+      viewer.querySelectorAll('[data-line]').forEach(function(row){var n=Number(row.dataset.line),active=n>=note.start&&n<=note.end;row.classList.toggle('selected-evidence',active);row.style.setProperty('--evidence-color',note.color);});
+      if(scroll){
+        var scroller=viewer.querySelector('.code-lines'),row=viewer.querySelector('[data-line="'+note.start+'"]');
+        scroller.scrollTop=row.offsetTop-scroller.offsetTop-40;
+        var list=viewer.querySelector('.evidence-list');list.scrollTop=cards[index].offsetTop-list.offsetTop-12;
+      }
+      if(focus)cards[index].focus({preventScroll:true});
+      cancelAnimationFrame(frame);drawWires();
+      scheduleWires();
+    }
+    codePane.addEventListener('click',function(e){var row=e.target.closest('[data-annotated]');if(!row)return;var line=Number(row.dataset.line),match=d.notes.findIndex(function(note){return line>=note.start&&line<=note.end;});if(match>=0)activate(match,false,true);});
+    cards.forEach(function(card,i){card.addEventListener('click',function(){activate(i,false,true);});});
+    viewer.querySelectorAll('[data-evidence-step]').forEach(function(button){button.addEventListener('click',function(){activate(index+Number(button.dataset.evidenceStep),false,true);});});
+    viewer.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(citationDialog.open)citationDialog.close();else document.getElementById('tinput').focus({preventScroll:true});}
+      else if(e.key==='Tab'){e.preventDefault();activate(index+(e.shiftKey?-1:1),true,true);}
+    });
+    activate(0,false,false);
+  }
 
   var DEMOS={
     bug:{
-      cmd:'/pg find the bug in retry.py',
-      think:'checking retry conditions · locating the failing branch…',
-      render:function(){return ''
-        +'<p class="answer"><span class="q">find ▸</span> <b>Off-by-one retry:</b> the condition allows one more attempt after the limit has been reached.<span class="cnum">[1]</span></p>'
-        +'<div class="ev"><div class="ev-head"><span class="ev-dot"></span>illustrative example · src/retry.py<span class="pageno">L18–L21</span></div>'
-        +'<div class="code-evidence"><div class="code-head"><b>src/retry.py</b><span>example source lines</span></div><div class="code-lines">'
-        +'<div class="code-line"><span class="lnum">18</span><span>def can_retry(attempts, max_attempts):</span></div>'
-        +'<div class="code-line flag"><span class="lnum">19</span><span>    return attempts <span class="hl">&lt;=</span> max_attempts  # [1]</span></div>'
-        +'<div class="code-line"><span class="lnum">20</span><span></span></div>'
-        +'<div class="code-line"><span class="lnum">21</span><span>if can_retry(attempts, limit): retry()</span></div>'
-        +'</div></div><div class="code-finding"><b>[1] Why it breaks</b> · When attempts equals the limit, this still returns true. Use <code>&lt;</code> if the limit is the maximum allowed attempts.</div></div>';}
+      cmd:'/pg find the bug in voting.py',
+      think:'checking the age rule against a simple example…',
+      render:function(){return sourceMarkup('bug');}
     },
     redundant:{
       cmd:'/pg find redundant code in this repo',
-      think:'comparing repeated logic · matching source ranges…',
-      render:function(){return ''
-        +'<p class="answer"><span class="q">find ▸</span> Two helpers format the same name in the same way. Compare both cited ranges before consolidating.<span class="cnum">[1][2]</span></p>'
-        +'<div class="ev"><div class="ev-head"><span class="ev-dot"></span>illustrative example · src/names.py<span class="pageno">2 matches</span></div>'
-        +'<div class="code-evidence"><div class="code-head"><b>src/names.py</b><span>duplicate logic</span></div><div class="code-lines">'
-        +'<div class="code-line"><span class="lnum">12</span><span>def display_name(user):  # [1]</span></div>'
-        +'<div class="code-line flag"><span class="lnum">13</span><span>    return <span class="hl">user.first.strip() + " " + user.last.strip()</span></span></div>'
-        +'<div class="code-line"><span class="lnum"> · </span><span></span></div>'
-        +'<div class="code-line"><span class="lnum">38</span><span>def export_name(user):   # [2]</span></div>'
-        +'<div class="code-line flag"><span class="lnum">39</span><span>    return <span class="hl">user.first.strip() + " " + user.last.strip()</span></span></div>'
-        +'</div></div><div class="code-finding"><b>[1] ↔ [2]</b> · Same normalization in two paths. A shared formatter would keep future changes in one place.</div></div>';}
+      think:'comparing two short name helpers…',
+      render:function(){return sourceMarkup('redundant');}
     },
     arrow:{
-      cmd:'/pg show me step by step how to add a filter in Numbers',
-      think:'finding the visible control · placing a guide arrow…',
+      cmd:'/pg show me how to collapse a note in Stickies',
+      think:'showing the supplied screenshot · locating the collapse control…',
       render:function(){return ''
         +'<p class="answer"><span class="q">guide ▸</span> One control at a time. The arrow points to the next step; you decide when to click.</p>'
-        +'<div class="ev"><div class="ev-head"><span class="ev-dot"></span>illustrative on-screen guide<span class="pageno">step 1 of 3</span></div>'
-        +'<div class="arrow-preview"><div class="arrow-top">Numbers · Table 1 &nbsp; / &nbsp; illustrated preview</div>'
-        +'<div class="arrow-pane"><div class="arrow-side">Table<br>Organize<br>Format</div><div class="arrow-main"><strong>Add a filter</strong><p>Open Organize, then choose Filter.</p><span class="arrow-target">Filter ▾</span></div></div>'
-        +'<svg class="arrow-pointer" viewBox="0 0 100 90" aria-hidden="true"><path d="M84 76 Q76 26 26 25" fill="none" stroke="#f7821e" stroke-width="7" stroke-linecap="round"/><path d="M35 11 16 24 35 39" fill="none" stroke="#f7821e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
-        +'<div class="arrow-foot">Saved before/after screenshots keep the instruction checkable.</div></div>';}
+        +'<div class="ev"><div class="ev-head"><span class="ev-dot"></span>Stickies · on-screen guide<span class="pageno">step 2 · collapse the note</span></div>'
+        +'<figure class="arrow-capture"><img src="stickies-arrow-guide.png" width="1478" height="798" alt="A yellow macOS Stickies note. A large red-orange arrow labeled Step 2: or collapse it points to the collapse control in the upper-right corner of the note."><figcaption>Click the circled control at the top right to collapse the note. This is a saved screenshot, not a live app.</figcaption></figure>'
+        +'<div class="arrow-foot">Your supplied screenshot · the arrow points to one specific control. Nothing is clicked for you.</div></div>';}
     },
     pdf:{
       cmd:'/pg cite the passage that says what current web agents lack',
@@ -1389,8 +1666,8 @@ function showToast(msg){try{
         +'<p>Current web agents answer and act without on-page evidence. For example, an agent returns the correct answer, but the <span class="hl" id="hl">answer is not verifiable from the page<span class="n">[1]</span></span>, and it is not marked visually on the page for the user to check.</p>'
         +'<p>PageGuide instead anchors each claim on the page as boxed regions and highlighted spans, so every citation resolves to a real location.</p></div></div>'
         +'<div class="verdict ok"><span class="mk">✓</span><span>Every citation resolves to a highlighted span on the page.</span></div>'
-        +'<a class="cite-chip" href="#demo" onclick="return false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Open citation <span class="lk">pageguide.invalid/evidence/94f7/1</span></a>'
-        +'<div class="hint">Opens in Skim at the cited page · sharp PDF, the exact words highlighted in yellow.</div>';},
+        +'<a class="cite-chip" href="#citationDialogTitle" aria-haspopup="dialog">↗ Open citation <span class="lk">[1] · page 1</span></a>'
+        +'<div class="hint">Open the evidence preview · the cited passage highlighted in yellow.</div>';},
       after:function(){var h=document.getElementById('hl');if(h){if(reduce){h.classList.add('lit');}else{setTimeout(function(){h.classList.add('lit');},300);}}}
     },
     web:{
@@ -1538,21 +1815,37 @@ function showToast(msg){try{
         +'<p class="answer"><span class="q">diff --watch ▸</span> A live, cited summary of every change as you save. It never edits, stages, reverts or commits.</p>'
         +'<div class="ev"><div class="ev-head"><span class="ev-dot"></span>pg diff --watch<span class="pageno">2 files changed</span></div>'
         +'<div class="diff"><div class="diff-h">◆ CHANGES</div>'
-        +'<div class="diff-row"><span class="d">●&nbsp; <span class="f">src/auth.py</span>: Refresh tokens now rotate after use.</span> <span class="ln" data-l="src/auth.py L18–L31">(L18–L31)</span> <span class="pl">+8</span> <span class="mi">−2</span></div>'
-        +'<div class="diff-row"><span class="d">●&nbsp; <span class="f">tests/test_auth.py</span>: Covers replaying a consumed token.</span> <span class="ln" data-l="tests/test_auth.py L40–L67">(L40–L67)</span> <span class="pl">+24</span> <span class="mi">−0</span></div>'
+        +'<div class="diff-row"><span class="d">●&nbsp; <span class="f">src/auth.py</span>: Refresh tokens now rotate after use.</span> <button type="button" class="ln" data-open-evidence="authdiff" aria-haspopup="dialog" aria-label="Open src/auth.py lines 18 through 31">(L18–L31)</button> <span class="pl">+8</span> <span class="mi">−2</span></div>'
+        +'<div class="diff-row"><span class="d">●&nbsp; <span class="f">tests/test_auth.py</span>: Covers replaying a consumed token.</span> <button type="button" class="ln" data-open-evidence="testsdiff" aria-haspopup="dialog" aria-label="Open tests/test_auth.py lines 40 through 67">(L40–L67)</button> <span class="pl">+24</span> <span class="mi">−0</span></div>'
         +'<div class="diff-foot"><span class="dstop">■</span>stopped · 2 files summarized · press ↵ to run again</div>'
-        +'<div class="smap-note" id="diffnote" style="margin:10px 2px 0">Ctrl-click a (L–L) link to open those exact lines.</div>'
-        +'</div></div>';},
-      after:function(){var note=document.getElementById('diffnote');
-        body.querySelectorAll('.ln').forEach(function(l){l.addEventListener('click',function(){
-          note.innerHTML='Opens <b>'+l.getAttribute('data-l').replace(' ',' ')+'</b> <span class="lk">· pageguide.invalid/evidence/397c74/2</span>';});});}
+        +'<div class="smap-note" style="margin:10px 2px 0">Click a line range to inspect its source and annotations. Illustrative diff preview.</div>'
+        +'</div></div>';}
     }
   };
 
   function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
+  function openEvidence(key,index){
+    var content=citationDialog.querySelector('.evidence-dialog-content');
+    if(SOURCE_DEMOS[key]){
+      content.innerHTML=sourceMarkup(key);initSourceEvidence(key,content);
+    }else{
+      var holder=document.createElement('div');holder.innerHTML=DEMOS[key].render();
+      var evidence=holder.querySelector('.ev');
+      evidence.querySelectorAll('.cite-chip,.hint').forEach(function(el){el.remove();});
+      evidence.querySelectorAll('[id]').forEach(function(el){el.removeAttribute('id');});
+      evidence.querySelectorAll('.hl').forEach(function(el){el.classList.add('lit');});
+      evidence.querySelectorAll('.wbox,.wlabel').forEach(function(el){el.classList.add('show');});
+      content.replaceChildren(evidence);
+      var note=document.createElement('p');note.className='evidence-dialog-note';note.textContent=key==='pdf'?'Illustrative PDF passage preview, not a loaded PDF document.':'Saved webpage screenshot; this preview does not launch a browser.';content.appendChild(note);
+    }
+    citationDialog.showModal();
+    if(SOURCE_DEMOS[key]){var card=content.querySelector('[data-evidence="'+index+'"]');card.click();card.focus({preventScroll:true});}
+  }
+
   function run(key,typedCmd){
     var d=DEMOS[key];if(!d)return;
+    if(sourceWiresCleanup){sourceWiresCleanup();sourceWiresCleanup=null;}
     if(mapResize){mapResize.disconnect();mapResize=null;}
     var mine=++runId;
     var cmdStr=typedCmd||d.cmd;               // what the visitor actually typed, or the canned command
@@ -1560,7 +1853,6 @@ function showToast(msg){try{
     body.innerHTML='<div class="prompt-line"><span class="sig">$ '+(isSlash?'/pg':'pg')+'</span><span class="typed" id="typed"></span><span class="cursor" id="cur"></span></div><div class="out" id="out"></div>';
     var typed=document.getElementById('typed'),cur=document.getElementById('cur'),out=document.getElementById('out');
     var full=cmdStr.replace(/^\/pg\s*/,'').replace(/^pg\s*/,'');
-    var instant=reduce||!!typedCmd;           // typed by the visitor → no replay animation
 
     function reveal(){
       if(mine!==runId)return;
@@ -1570,22 +1862,18 @@ function showToast(msg){try{
       setTimeout(function(){
         if(mine!==runId)return;
         out.innerHTML=d.render();
+        if(SOURCE_DEMOS[key])initSourceEvidence(key);
         if(d.after)d.after();
-      },reduce?120:780);
+      },reduce?0:180);
     }
 
-    if(instant){typed.textContent=full;reveal();return;}
-    var i=0;
-    (function type(){
-      if(mine!==runId)return;
-      if(i<=full.length){typed.textContent=full.slice(0,i);i++;setTimeout(type,24+Math.random()*34);}
-      else{setTimeout(reveal,360);}
-    })();
+    // Keep the preview quick: evidence follows immediately, without replayed typing.
+    typed.textContent=full;reveal();
   }
 
   var CAPS={
-    bug:['Find the bug. See the exact line.','A concrete finding, its source, and the reason it breaks.'],
-    redundant:['Find the code doing the same job twice.','Compare both source ranges before you consolidate.'],
+    bug:['Find the bug. See the exact line.','A simple mistake, a clear explanation, and the source — all visible together.'],
+    redundant:['Spot the same code twice.','Two small helpers, one repeated job. See both copies and the explanation.'],
     arrow:['A big arrow for the next step.','A guide on your screen, one control at a time.'],
     pdf:['Don’t trust the answer. See the page it came from.','Every claim comes with its proof, so you can check it in one click.'],
     web:['Find a fact on a website, with proof.','A real browser run, with an arrow on the exact words.'],
@@ -1601,7 +1889,12 @@ function showToast(msg){try{
 
   function select(key,typedCmd){
     started=true;if(io)io.disconnect();
-    tabs.forEach(function(t){t.setAttribute('aria-selected',t.getAttribute('data-demo')===key?'true':'false');});
+    var chosen=document.querySelector('.ttab[data-demo="'+key+'"]');
+    if(chosen&&extraTabs.contains(chosen))setMore(true);
+    tabs.forEach(function(t){var active=t.getAttribute('data-demo')===key;t.setAttribute('aria-selected',active?'true':'false');t.tabIndex=active?0:-1;});
+    if(!extraTabs.hidden&&!extraTabs.querySelector('[aria-selected="true"]'))extraTabs.querySelector('.ttab').tabIndex=0;
+    if(extraTabs.contains(chosen))document.querySelector('.term-tabs .ttab').tabIndex=0;
+    moreBtn.classList.toggle('has-selection',!!chosen&&extraTabs.contains(chosen));
     setCap(key);
     run(key,typedCmd);
   }
@@ -1624,7 +1917,7 @@ function showToast(msg){try{
     if(/^(diff|watch|changes|git)/.test(r))return 'diff';
     if(/(redundan|duplicat|same.*twice|repeated code)/.test(r))return 'redundant';
     if(/(bug|debug|broken|failure|why.*fail)/.test(r))return 'bug';
-    if(/(guide|big arrow|step.by.step|how do i|numbers)/.test(r))return 'arrow';
+    if(/(guide|big arrow|step.by.step|how do i|numbers|stickies|collapse.*note)/.test(r))return 'arrow';
     if(/(explain|code|repo|architecture|diagram|map|how.*fit)/.test(r))return 'code';
     if(/(find|web|wikipedia|site|page|browser|nevado|mismi|amazon|url|http)/.test(r))return 'web';
     if(/(cite|pdf|passage|quote|paper|arxiv|agents lack|lack)/.test(r))return 'pdf';
@@ -1695,7 +1988,15 @@ function showToast(msg){try{
     if(e.target.closest('button,a,.sbox,.drow,.ln'))return;
     if(window.getSelection&&String(window.getSelection()))return;
     input.focus({preventScroll:true});});
-  tabs.forEach(function(t){t.addEventListener('click',function(){select(t.getAttribute('data-demo'));});});
+  tabs.forEach(function(t){t.tabIndex=t.getAttribute('aria-selected')==='true'?0:-1;
+    t.addEventListener('click',function(){select(t.getAttribute('data-demo'));});
+    t.addEventListener('keydown',function(e){
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+      e.preventDefault();var visible=Array.from(t.parentElement.querySelectorAll('.ttab')),i=visible.indexOf(t);
+      i=e.key==='Home'?0:e.key==='End'?visible.length-1:(i+(e.key==='ArrowRight'?1:-1)+visible.length)%visible.length;
+      visible[i].focus();select(visible[i].getAttribute('data-demo'));
+    });
+  });
   chips.forEach(function(c){c.addEventListener('click',function(){
     var k=c.getAttribute('data-demo');select(k);
     document.getElementById('demo').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});});});

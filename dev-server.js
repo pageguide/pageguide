@@ -7,6 +7,7 @@ const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
   '/amazon-river-wikipedia.png': ['amazon-river-wikipedia.png', 'image/png'],
+  '/stickies-arrow-guide.png': ['stickies-arrow-guide.png', 'image/png'],
 };
 
 const port = Number(process.env.PORT || 8080);
