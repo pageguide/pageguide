@@ -23,6 +23,8 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     const page = await browser.newPage({ viewport: { width: 1440, height: 1100 }, reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    // The terminal skin must survive a missing separately served stylesheet.
+    await page.route('**/terminal-skin.css', route => route.abort());
     await page.goto(url);
     assert.equal((await page.locator('.hero-actions a[href="playground.html"]').innerText()).replace(/\s+/g, ' '), 'Learn tutorial ↗');
     assert.equal(await page.locator('.playground-invite a').getAttribute('href'), 'playground.html');
@@ -64,7 +66,12 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     assert(guidanceBounds.y + guidanceBounds.height <= titleBounds.y + 1, 'Guidance must sit above the dark title bar');
     assert.equal(await frame.locator('.pg-hints').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(255, 246, 234)');
     assert.equal(await frame.locator('.pg-suggests').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(232, 242, 252)');
-    console.log('PASS: scenario header, cream guidance above terminal, and blue command suggestions');
+    assert.equal(await frame.locator('#tutorial-terminal-skin').count(), 1);
+    assert.equal(await frame.locator('link[href*="terminal-skin.css"]').count(), 0);
+    assert.equal(await frame.locator('#pgInput').evaluate(element => getComputedStyle(element, '::placeholder').color), 'rgb(181, 191, 204)');
+    assert.equal(await frame.locator('#pgInput').evaluate(element => getComputedStyle(element).fontSize), '14px');
+    assert.equal(await frame.locator('.pg-sg').first().evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(255, 255, 255)');
+    console.log('PASS: self-contained skin, cream guidance, readable prompt, and blue TRY bar with white buttons');
 
     async function launch(agent) {
       await page.waitForFunction(() => {
@@ -74,6 +81,7 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
       await frame.locator('#pgInput').fill(agent);
       await frame.locator('#pgInput').press('Enter');
       await frame.locator('[data-aprompt]').waitFor();
+      assert.equal(await frame.locator('.pg-suggests').evaluate(element => getComputedStyle(element).backgroundColor), 'rgb(232, 242, 252)');
     }
     async function runSuggested(count) {
       await frame.locator('[data-aprompt]').click();
@@ -149,6 +157,10 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
       await page.setViewportSize({ width, height: 1000 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       assert.equal(await frame.locator('html').evaluate(element => element.scrollWidth > innerWidth), false);
+      if (width === 390) {
+        assert.equal(await frame.locator('#pgInput').evaluate(element => getComputedStyle(element).fontSize), '16px');
+        assert((await frame.locator('#pgInput').boundingBox()).width > 240, 'Mobile command input must not be squeezed beside the path');
+      }
     }
     await page.goto(`${url}/playground.html#shipping`);
     await page.waitForFunction(() => document.querySelector('#tutorial-terminal').contentDocument?.querySelector('#pgTermOut')?.textContent.includes('checkout-trace'));

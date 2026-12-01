@@ -9,7 +9,6 @@ const files = {
   '/playground.html': ['playground.html', 'text/html; charset=utf-8'],
   '/playground/terminal.html': ['playground/terminal.html', 'text/html; charset=utf-8'],
   '/playground/tutorial.css': ['playground/tutorial.css', 'text/css; charset=utf-8'],
-  '/playground/terminal-skin.css': ['playground/terminal-skin.css', 'text/css; charset=utf-8'],
   '/playground/tutorial.js': ['playground/tutorial.js', 'text/javascript; charset=utf-8'],
   '/playground/syntax-highlight.js': ['playground/syntax-highlight.js', 'text/javascript; charset=utf-8'],
   '/playground/terminal-input.js': ['playground/terminal-input.js', 'text/javascript; charset=utf-8'],

@@ -417,7 +417,51 @@ a{color:inherit;text-decoration:none}
   .pg-ws-filecol{min-height:42px;max-height:48px}
   .pg-ws-filecol .pg-wfile{min-width:88px;font-size:10px}
 }
-</style><link rel="stylesheet" href="terminal-skin.css"></head><body>
+</style>
+<style id="tutorial-terminal-skin">
+/* Self-contained tutorial chrome: no extra stylesheet request can drop this skin. */
+.pg-hints{flex-shrink:0;gap:8px 10px;padding:12px 14px;background:#fff6ea;border-bottom:1px solid #e8c7a4;color-scheme:light}
+.pg-hints .hstep{color:#526176;padding:6px 8px;font-size:12px}
+.pg-hints .hstep b{background:#dce5ef;color:#34445b}
+.pg-hints .hstep code{background:#e8edf3;color:#34445b}
+.pg-hints .hsep{color:#91a2b7}
+.pg-hints .hcite{color:#80509a}
+.pg-hints .hstep.is-current{color:#382a20;background:#fff;border-color:#ce894d;box-shadow:0 0 0 1px #ce894d22}
+.pg-hints .hstep.is-current b{background:#a76431;color:#fff}
+.pg-hints .hstep.is-complete{color:#376c50}
+.pg-hints .hstep.is-complete b{background:#dcecdc;color:#28623c}
+.pg-step-actions button{background:#fff;border-color:#c8874f;color:#7b4823;padding:3px 8px}
+.pg-step-actions button[data-assist="show"]{background:#a76431;border-color:#a56634;color:#fff}
+.pg-step-actions button:hover{border-color:#8d4c1c;color:#633812}
+.pg-step-actions button[data-assist="show"]:hover{background:#a96835;color:#fff}
+.pg-step-actions button:focus-visible{outline:2px solid #874314}
+.pg-guidance-tip{background:#fffaf3;color:#755239;border-color:#e8c7a4}
+.pg-topbar{flex-shrink:0;padding:11px 16px;background:#181e27}
+.pg-inputline,.pg-shell.agent-active .pg-inputline{margin-inline:18px;padding-block:16px;border-color:#7a8797}
+.pg-input{color:#f4f7fb;font-size:14px;caret-color:#ffb36b}
+.pg-input::placeholder{color:#b5bfcc;opacity:1}
+.pg-ps1{font-size:14px}
+.pg-send{width:34px;height:34px;bottom:16px;background:#273446;border-color:#7d8ca0;color:#fff;font-size:22px}
+.pg-composer-help{font-size:11px;color:#a8b3c1;padding-bottom:10px}
+.pg-shell .pg-suggests,.pg-shell.agent-active .pg-suggests{flex-shrink:0;padding:12px 16px;gap:8px;background:#e8f2fc;border-top:1px solid #afc6e2;color-scheme:light}
+.pg-shell .pg-suggests .sg-lbl{color:#3d5c81;font-size:12px;font-weight:700}
+.pg-shell .pg-suggests .pg-sg,.pg-shell.agent-active .pg-suggests .pg-sg{background:#fff;border:1px solid #9eb9da;color:#294363;border-radius:7px;min-height:34px;padding:7px 11px;font-size:13px;font-weight:600;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+.pg-shell .pg-suggests .pg-sg b{color:#925021}
+.pg-shell .pg-suggests .pg-sg:hover{background:#f5f9ff;border-color:#577da9;color:#203c5d}
+.pg-shell .pg-suggests .pg-sg:focus-visible{outline:2px solid #945122;outline-offset:2px}
+@media(max-width:620px){
+  .pg-hints{padding:10px;gap:4px}
+  .pg-hints .hstep{font-size:11px;line-height:1.7}
+  .pg-topbar{padding:10px 12px}
+  .pg-inputline,.pg-shell.agent-active .pg-inputline{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px 12px;margin-inline:12px}
+  .pg-input{grid-column:1;grid-row:2;width:100%;min-height:60px;padding-right:0;font-size:16px}
+  .pg-ps1{grid-column:1 / -1;max-width:none;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pg-send{position:static;grid-column:2;grid-row:2;align-self:end}
+  .pg-composer-help{font-size:10px}
+  .pg-shell .pg-suggests,.pg-shell.agent-active .pg-suggests{padding:10px 12px;gap:6px}
+  .pg-shell .pg-suggests .pg-sg,.pg-shell.agent-active .pg-suggests .pg-sg{font-size:12px;padding:6px 8px}
+}
+</style></head><body>
 <!-- ── SIMULATED PLAYGROUND ── -->
   <section class="band" id="playground">
     <div class="wrap sec-head reveal">
