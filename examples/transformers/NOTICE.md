@@ -41,9 +41,19 @@ possible execution path. In particular:
   download is needed.
 - `demo.js`: architecture renderer, numbered component/source interactions,
   stage filtering, source selectors, keyboard controls, and SVG connectors.
-- `demo.css`: scoped terminal-map styling.
+- `demo.css`: scoped terminal-map styling, including reserved inter-stage lanes
+  and a separate return-path area inside the model-execution stage.
+
 - `build-sources.mjs`: regenerate or verify excerpts using Node 18+ and the pinned
   upstream commit. It does not execute the downloaded Python source.
+
+Connector routing keeps adjacent calls, model return values, output handoffs,
+and the training branch on independent lanes and distinct destination ports.
+Long postprocessing and return-text paths use separate left-side corridors;
+training uses the right side. Horizontal paths have small gaps where another
+route crosses them, so a crossing does not look like a joined bus. Regression
+tests check that different routes do not share a collinear segment and that
+labels do not overlap at desktop and mobile widths.
 
 ```sh
 # Regenerate, then review any changes before committing.

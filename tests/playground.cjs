@@ -4,6 +4,46 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwright');
 
+async function checkSeparateRoutes(page) {
+  const routes = await page.locator('[data-tf-route]').evaluateAll(elements => elements.map(element => ({
+    id: element.dataset.tfRoute, points: JSON.parse(element.dataset.tfPoints),
+    gaps: Number(element.dataset.tfCrossingGaps), path: element.getAttribute('d')
+  })));
+  const segments = route => route.points.slice(1).map((point, index) => [route.points[index], point]);
+  for (let i = 0; i < routes.length; i++) {
+    assert(routes[i].points.flat().every(Number.isFinite));
+    assert.equal((routes[i].path.match(/M /g) || []).length, routes[i].gaps + 1, 'Crossings must be visibly broken rather than drawn as joins');
+    for (let j = i + 1; j < routes.length; j++) {
+      for (const [a, b] of segments(routes[i])) for (const [c, d] of segments(routes[j])) {
+        let axis = -1;
+        if (a[0] === b[0] && c[0] === d[0] && a[0] === c[0]) axis = 1;
+        if (a[1] === b[1] && c[1] === d[1] && a[1] === c[1]) axis = 0;
+        if (axis < 0) continue;
+        const overlap = Math.min(Math.max(a[axis], b[axis]), Math.max(c[axis], d[axis])) - Math.max(Math.min(a[axis], b[axis]), Math.min(c[axis], d[axis]));
+        assert(overlap < .5, `${routes[i].id} and ${routes[j].id} must not share a connector segment`);
+      }
+    }
+  }
+  const arrivals = new Map();
+  for (const route of routes) {
+    const target = route.id.split('-')[1], port = route.points.at(-1).join(',');
+    if (!arrivals.has(target)) arrivals.set(target, new Set());
+    assert(!arrivals.get(target).has(port), `Connections entering component ${target} must use distinct ports`);
+    arrivals.get(target).add(port);
+  }
+  const labels = await page.locator('[data-tf-route-label]').evaluateAll(elements => elements.map(element => {
+    const box = element.getBoundingClientRect();
+    return { id: element.dataset.tfRouteLabel, left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+  }));
+  for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
+    const a = labels[i], b = labels[j];
+    const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    assert(width < 1 || height < 1, `Route labels ${a.id} and ${b.id} must not overlap`);
+  }
+  return routes;
+}
+
 (async () => {
   const server = spawn(process.execPath, ['dev-server.js'], {
     cwd: path.join(__dirname, '..'), env: { ...process.env, PORT: '0', HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe']
@@ -59,6 +99,19 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     await page.waitForFunction(() => document.querySelectorAll('[data-tf-route]').length === 14);
     assert.equal(await page.locator('.tf-node').count(), 11);
     assert.equal(await page.locator('[data-tf-route-label]').count(), 14);
+    for (const width of [1440, 1280, 390]) {
+      await page.setViewportSize({ width, height: 1100 });
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('.tf-canvas'), wires = document.querySelector('.tf-wires');
+        return Math.abs(canvas.getBoundingClientRect().width - wires.viewBox.baseVal.width) < 1;
+      });
+      const routes = await checkSeparateRoutes(page);
+      const returns = routes.filter(route => ['9-10', '10-8'].includes(route.id));
+      assert.notEqual(returns[0].points[1][1], returns[1].points[1][1], 'Model return paths require separate horizontal lanes');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    }
+    await page.setViewportSize({ width: 1440, height: 1100 });
+    console.log('PASS: separate connector lanes and target ports, no shared segments or overlapping labels, and non-joining crossings');
     const sourceCases = await page.evaluate(() => window.PageGuideTransformersData.nodes.map(node => ({
       id: node.id, file: node.excerpts[0].file, start: node.excerpts[0].start, end: node.excerpts[0].end,
       lines: node.excerpts[0].lines, url: node.excerpts[0].url
@@ -83,6 +136,8 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     assert.equal(await page.locator('.tf-node').count(), 11);
     await page.locator('[data-tf-stage-filter="model"]').click();
     assert.equal(await page.locator('.tf-node').count(), 3);
+    await page.waitForFunction(() => document.querySelectorAll('[data-tf-route]').length === 4);
+    await checkSeparateRoutes(page);
     await page.locator('[data-tf-stage-filter="model"]').click();
     await page.locator('[data-tf-node="1"]').focus();
     await page.keyboard.press('Enter');

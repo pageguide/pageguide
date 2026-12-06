@@ -38,7 +38,7 @@
     }).join('');
     const tabs = data.stages.map(stage => `<button type="button" class="tf-stage-tab" data-tf-stage-filter="${stage.id}" style="--tf-color:${stage.color}" aria-pressed="${stage.id === (selectedStage ? selectedStage.id : state.stage)}">${stage.number} ${escape(stage.label)}</button>`).join('');
     const connections = selected ? related(selected.id) : data.edges.filter(edge => stageFor(edge.from).id !== stageFor(edge.to).id);
-    return `<div class="tf-heading"><h3>TRANSFORMERS ARCHITECTURE: LOADING, INFERENCE, MODEL INTERNALS, AND TRAINING</h3><div class="tf-meta">SYSTEM MAP · ${data.nodes.length} components · ${data.edges.length} relationships · ${data.tag}</div><div class="tf-status" role="status" tabindex="-1">${selected ? `COMPONENT [${selected.id}] · ${escape(selected.label)} · source code below` : 'Select a numbered component to inspect the file and code behind it.'}</div></div><div class="tf-toolbar"><div class="tf-stage-tabs" role="group" aria-label="Architecture stages">${tabs}</div><button type="button" class="tf-overview" data-tf-action="overview"${state.node || state.stage ? '' : ' disabled'}>← All components</button></div><div class="tf-scroll"><div class="tf-canvas${selected ? ' tf-detail' : ''}">${stages}<svg class="tf-wires" aria-hidden="true"></svg></div></div><div class="tf-connections"><span class="tf-section-label">${selected ? 'Direct connections' : 'Stage handoffs'}</span><div class="tf-connection-list">${connections.map(edge => connectionMarkup(edge, state.node)).join('')}</div></div>${selected ? sourceMarkup(selected, state.excerpt) : ''}<div class="tf-footer"><p>${escape(data.scope)}</p><p>Select a card or its number · 0 resets the map · Esc returns to overview · Pan the map horizontally on small screens.</p><p>Unmodified excerpts: <a href="https://github.com/${data.repository}/tree/${data.revision}" target="_blank" rel="noopener noreferrer">Hugging Face Transformers ${data.tag} · ${data.revision.slice(0, 12)} ↗</a> · <a href="examples/transformers/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a>. Line numbers refer to this pinned version. No inference or training is executed here.</p></div>`;
+    return `<div class="tf-heading"><h3>TRANSFORMERS ARCHITECTURE: LOADING, INFERENCE, MODEL INTERNALS, AND TRAINING</h3><div class="tf-meta">SYSTEM MAP · ${data.nodes.length} components · ${data.edges.length} relationships · ${data.tag}</div><div class="tf-status" role="status" tabindex="-1">${selected ? `COMPONENT [${selected.id}] · ${escape(selected.label)} · source code below` : 'Select a numbered component to inspect the file and code behind it.'}</div></div><div class="tf-toolbar"><div class="tf-stage-tabs" role="group" aria-label="Architecture stages">${tabs}</div><button type="button" class="tf-overview" data-tf-action="overview"${state.node || state.stage ? '' : ' disabled'}>← All components</button></div><div class="tf-scroll"><div class="tf-canvas${selected ? ' tf-detail' : ''}">${stages}<svg class="tf-wires" aria-hidden="true"></svg></div></div><div class="tf-connections"><span class="tf-section-label">${selected ? 'Direct connections' : 'Stage handoffs'}</span><div class="tf-connection-list">${connections.map(edge => connectionMarkup(edge, state.node)).join('')}</div></div>${selected ? sourceMarkup(selected, state.excerpt) : ''}<div class="tf-footer"><p>${escape(data.scope)}</p><p>Each handoff has its own lane and port. A gap at a crossing means the lines are not joined.</p><p>Select a card or its number · 0 resets the map · Esc returns to overview · Pan the map horizontally on small screens.</p><p>Unmodified excerpts: <a href="https://github.com/${data.repository}/tree/${data.revision}" target="_blank" rel="noopener noreferrer">Hugging Face Transformers ${data.tag} · ${data.revision.slice(0, 12)} ↗</a> · <a href="examples/transformers/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a>. Line numbers refer to this pinned version. No inference or training is executed here.</p></div>`;
   }
   function render() {
     return '<p class="answer"><span class="q">explain ▸</span> <b>How Transformers fits together:</b> follow loading, generation, Llama, and the training branch. Click a component’s number to see its source code.</p><div class="tf-demo" role="region" aria-label="Transformers architecture and source evidence">' + content({ node: null, stage: null, excerpt: 0 }) + '</div>';
@@ -61,40 +61,120 @@
       const bounds = canvas.getBoundingClientRect();
       svg.replaceChildren(); svg.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
       if (state.node || !bounds.width) return;
-      data.edges.forEach((edge, index) => {
+      // Plan independent ports and lanes first. Different relationships never
+      // share a bus, even when they connect the same pair of components.
+      const plans = data.edges.flatMap(edge => {
         const from = canvas.querySelector(`[data-tf-node="${edge.from}"]`), to = canvas.querySelector(`[data-tf-node="${edge.to}"]`);
-        if (!from || !to) return;
-        const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
-        const firstStage = from.closest('.tf-stage').getBoundingClientRect(), lastStage = to.closest('.tf-stage').getBoundingClientRect();
-        const same = stageFor(edge.from).id === stageFor(edge.to).id;
-        let sx, sy, ex, ey, route, labelX, labelY, direction;
-        if (same && b.left > a.left) {
-          sx = a.right - bounds.left + 3; sy = a.top - bounds.top + a.height / 2;
-          ex = b.left - bounds.left - 5; ey = b.top - bounds.top + b.height / 2;
-          route = `M ${sx} ${sy} H ${ex}`; labelX = (sx + ex) / 2; labelY = sy - 10; direction = 'right';
-        } else if (same) {
-          sx = a.left - bounds.left + a.width / 2; sy = a.bottom - bounds.top + 2;
-          ex = b.left - bounds.left + b.width / 2; ey = b.bottom - bounds.top + 2;
-          const lane = firstStage.bottom - bounds.top - 9;
-          route = `M ${sx} ${sy} V ${lane} H ${ex} V ${ey}`;
-          labelX = (sx + ex) / 2; labelY = lane - 4; direction = 'up';
-        } else {
-          const down = b.top > a.top;
-          sx = a.left - bounds.left + a.width / 2; sy = (down ? a.bottom + 2 : a.top - 2) - bounds.top;
-          ex = b.left - bounds.left + b.width / 2 + ((index % 3) - 1) * 5; ey = b.top - bounds.top - 4;
-          const leave = (down ? firstStage.bottom + 18 : firstStage.top - 18) - bounds.top;
-          const enter = lastStage.top - bounds.top - 16;
-          const corridor = edge.from === 6 ? bounds.width - 10 : 10 + (index % 3) * 5;
-          route = `M ${sx} ${sy} V ${leave} H ${corridor} V ${enter} H ${ex} V ${ey}`;
-          labelX = (sx + corridor) / 2; labelY = leave - 4; direction = 'down';
+        if (!from || !to) return [];
+        function box(element) {
+          const rectangle = element.getBoundingClientRect();
+          return { left: rectangle.left - bounds.left, right: rectangle.right - bounds.left,
+            top: rectangle.top - bounds.top, bottom: rectangle.bottom - bounds.top,
+            x: rectangle.left - bounds.left + rectangle.width / 2,
+            y: rectangle.top - bounds.top + rectangle.height / 2 };
         }
+        const first = stageFor(edge.from), last = stageFor(edge.to);
+        const a = box(from), b = box(to), firstStage = box(from.closest('.tf-stage')), lastStage = box(to.closest('.tf-stage'));
+        const adjacent = data.stages.indexOf(last) === data.stages.indexOf(first) + 1;
+        const sameColumn = Math.abs(a.x - b.x) < 2;
+        let kind;
+        if (first.id === last.id) kind = b.left > a.left ? 'forward' : 'model-return';
+        else if (first.id === 'training') kind = 'training';
+        else if (adjacent && sameColumn && first.id === 'model') kind = 'output-handoff';
+        else if (adjacent) kind = sameColumn ? 'adjacent-column' : 'adjacent-wide';
+        else kind = b.top > a.top ? 'long-down' : 'long-up';
+        return [{ edge, a, b, firstStage, lastStage, kind }];
+      });
+      const incoming = new Map();
+      plans.filter(plan => !['forward', 'model-return'].includes(plan.kind)).forEach(plan => {
+        if (!incoming.has(plan.edge.to)) incoming.set(plan.edge.to, []);
+        incoming.get(plan.edge.to).push(plan);
+      });
+      incoming.forEach(list => list.sort((a, b) => {
+        const priority = plan => ['output-handoff', 'long-up'].includes(plan.kind) ? 0 : 1;
+        return priority(a) - priority(b) || a.edge.from - b.edge.from;
+      }));
+      let returnLane = 0;
+      plans.forEach(plan => {
+        const { a, b, firstStage, lastStage, kind, edge } = plan;
+        const arrivals = incoming.get(edge.to) || [];
+        // Top ports are near the card's right edge, clear of its stage heading.
+        const inlet = b.right - 24 - (arrivals.length - 1 - arrivals.indexOf(plan)) * 24;
+        let points, direction = 'down';
+        if (kind === 'forward') {
+          points = [[a.right + 3, a.y], [b.left - 5, b.y]]; direction = 'right';
+        } else if (kind === 'model-return') {
+          const lane = Math.max(a.bottom, b.bottom) + 22 + returnLane++ * 26;
+          points = [[a.x - 14, a.bottom + 3], [a.x - 14, lane], [b.x + 14, lane], [b.x + 14, b.bottom + 3]];
+          direction = 'up';
+        } else if (kind === 'adjacent-column') {
+          const departure = firstStage.bottom + 26, arrival = lastStage.top - 46, elbow = a.x + 180;
+          points = [[a.x, a.bottom + 3], [a.x, departure], [elbow, departure], [elbow, arrival], [inlet, arrival], [inlet, b.top - 4]];
+        } else if (kind === 'adjacent-wide') {
+          const lane = firstStage.bottom + 26;
+          points = [[a.x, a.bottom + 3], [a.x, lane], [inlet, lane], [inlet, b.top - 4]];
+        } else if (kind === 'output-handoff') {
+          const corridor = 52, arrival = lastStage.top - 20;
+          points = [[a.left - 3, a.y], [corridor, a.y], [corridor, arrival], [inlet, arrival], [inlet, b.top - 4]];
+        } else if (kind === 'long-down') {
+          const corridor = 12, departure = firstStage.bottom + 54, arrival = lastStage.top - 46;
+          points = [[a.x - 14, a.bottom + 3], [a.x - 14, departure], [corridor, departure], [corridor, arrival], [inlet, arrival], [inlet, b.top - 4]];
+        } else if (kind === 'long-up') {
+          const corridor = 32, arrival = lastStage.top - 20;
+          points = [[a.left - 3, a.y], [corridor, a.y], [corridor, arrival], [inlet, arrival], [inlet, b.top - 4]];
+        } else {
+          const corridor = bounds.width - 10, arrival = lastStage.top - 24;
+          points = [[a.right + 3, a.y], [corridor, a.y], [corridor, arrival], [inlet, arrival], [inlet, b.top - 4]];
+        }
+        plan.points = points.map(point => point.map(value => Math.round(value * 10) / 10));
+        plan.direction = direction;
+        plan.segments = plan.points.slice(1).map((point, index) => [plan.points[index], point]);
+        const horizontal = plan.segments.filter(([start, end]) => start[1] === end[1]);
+        const labelSegment = horizontal.reduce((longest, segment) => Math.abs(segment[1][0] - segment[0][0]) > Math.abs(longest[1][0] - longest[0][0]) ? segment : longest);
+        plan.labelX = (labelSegment[0][0] + labelSegment[1][0]) / 2;
+        plan.labelY = labelSegment[0][1] - 10;
+      });
+      function pathWithCrossingGaps(plan) {
+        let route = `M ${plan.points[0].join(' ')}`, gaps = 0;
+        plan.segments.forEach(([start, end]) => {
+          if (start[1] !== end[1]) { route += ` V ${end[1]}`; return; }
+          const low = Math.min(start[0], end[0]), high = Math.max(start[0], end[0]);
+          const cuts = [];
+          plans.forEach(other => {
+            if (other === plan) return;
+            other.segments.forEach(([v1, v2]) => {
+              const x = v1[0], y = start[1];
+              if (v1[0] === v2[0] && x > low + 6 && x < high - 6 && y > Math.min(v1[1], v2[1]) + 6 && y < Math.max(v1[1], v2[1]) - 6) cuts.push([x - 4, x + 4]);
+            });
+          });
+          cuts.sort((a, b) => a[0] - b[0]);
+          const merged = [];
+          cuts.forEach(cut => {
+            const previous = merged[merged.length - 1];
+            if (previous && cut[0] <= previous[1]) previous[1] = Math.max(previous[1], cut[1]);
+            else merged.push(cut.slice());
+          });
+          const forward = end[0] > start[0];
+          if (!forward) merged.reverse();
+          merged.forEach(([left, right]) => {
+            route += ` H ${forward ? left : right} M ${forward ? right : left} ${start[1]}`; gaps++;
+          });
+          route += ` H ${end[0]}`;
+        });
+        return { route, gaps };
+      }
+      plans.forEach(plan => {
+        const { edge, points, labelX, labelY, direction } = plan;
+        const [sx, sy] = points[0], [ex, ey] = points[points.length - 1];
+        const { route, gaps } = pathWithCrossingGaps(plan);
         const color = byId.get(edge.from).color;
-        const group = svgElement('g', { stroke: color, 'stroke-width': 1, opacity: .8 });
-        group.appendChild(svgElement('path', { d: route, 'stroke-dasharray': '3 3', 'data-tf-route': `${edge.from}-${edge.to}` }));
+        const group = svgElement('g', { stroke: color, 'stroke-width': 1.2, opacity: .9 });
+        group.appendChild(svgElement('path', { d: route, 'stroke-dasharray': '3 3', 'data-tf-route': `${edge.from}-${edge.to}`,
+          'data-tf-points': JSON.stringify(points), 'data-tf-routing': plan.kind, 'data-tf-crossing-gaps': gaps }));
         group.appendChild(svgElement('rect', { x: sx - 2, y: sy - 2, width: 4, height: 4, fill: color, stroke: 'none' }));
         const arrow = direction === 'right' ? `M ${ex - 6} ${ey - 4} L ${ex} ${ey} L ${ex - 6} ${ey + 4}` : direction === 'up' ? `M ${ex - 4} ${ey + 6} L ${ex} ${ey} L ${ex + 4} ${ey + 6}` : `M ${ex - 4} ${ey - 6} L ${ex} ${ey} L ${ex + 4} ${ey - 6}`;
         group.appendChild(svgElement('path', { d: arrow }));
-        const width = edge.label.length * 6.1 + 12;
+        const width = edge.label.length * 6 + 12;
         group.appendChild(svgElement('rect', { x: labelX - width / 2, y: labelY - 10, width, height: 16, fill: '#05080c', stroke: 'none' }));
         group.appendChild(svgElement('text', { x: labelX, y: labelY + 2, fill: color, stroke: 'none', 'text-anchor': 'middle', 'font-family': 'monospace', 'font-size': 10, 'data-tf-route-label': `${edge.from}-${edge.to}` }, edge.label));
         svg.appendChild(group);

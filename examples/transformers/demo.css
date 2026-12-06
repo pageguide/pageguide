@@ -13,11 +13,12 @@
 .tf-overview{color:#e6edf5}
 .tf-overview:disabled{opacity:.45;cursor:default}
 .tf-scroll{overflow-x:auto;scrollbar-width:thin;scrollbar-color:#46556a #05080c}
-.tf-canvas{position:relative;min-width:1000px;padding:12px 28px 0}
-.tf-stage{position:relative;min-height:106px;margin:0 0 48px;padding:20px 14px 28px;border:1px solid #273847;border-radius:3px}
+.tf-canvas{position:relative;min-width:1000px;padding:12px 28px 0 72px}
+.tf-stage{position:relative;min-height:106px;margin:0 0 88px;padding:20px 14px 28px;border:1px solid #273847;border-radius:3px}
+.tf-stage[data-tf-stage="model"]{padding-bottom:72px}
 .tf-stage:last-of-type{margin-bottom:24px}
 .tf-stage-title{position:absolute;top:-12px;left:10px;margin:0;padding:0 7px;background:#05080c;color:#e9c55e;font:500 11px/1.8 var(--font-mono);letter-spacing:.03em}
-.tf-cards{display:grid;grid-template-columns:repeat(3,minmax(0,220px));justify-content:space-between;gap:26px}
+.tf-cards{display:grid;grid-template-columns:repeat(3,minmax(0,208px));justify-content:space-between;gap:26px}
 .tf-node{position:relative;z-index:3;min-width:0;width:100%;padding:10px 11px;text-align:left;border:1px solid #586a80;border-radius:3px;background:#1d2735;color:#f0f3f8;font:12px/1.55 var(--font-mono);box-shadow:0 0 0 4px #17212b;cursor:pointer}
 .tf-node[data-kind="service"]{background:#102c26;border-color:#318369;box-shadow:0 0 0 4px #12271f}
 .tf-node[data-kind="input"]{background:#242832;border-color:#687487;box-shadow:0 0 0 4px #202731}
@@ -31,9 +32,9 @@
 .tf-path{display:block;color:#b4c2cf;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .tf-wires{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;overflow:visible}
 .tf-wires path{fill:none;vector-effect:non-scaling-stroke}
-.tf-canvas.tf-detail{min-width:0}
+.tf-canvas.tf-detail{min-width:0;padding-left:28px}
 .tf-detail .tf-cards{grid-template-columns:minmax(0,220px)}
-.tf-detail .tf-stage{margin-bottom:16px}
+.tf-detail .tf-stage{margin-bottom:16px;padding-bottom:28px}
 .tf-connections{padding:0 20px 18px}
 .tf-section-label{display:block;margin:0 0 7px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#9ba9b9}
 .tf-connection-list{display:flex;gap:5px 24px;flex-wrap:wrap}
