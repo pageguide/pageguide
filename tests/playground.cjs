@@ -96,7 +96,49 @@ async function checkSeparateRoutes(page) {
     console.log('PASS: lightweight feature disclosure and keyboard expand/collapse');
     await page.locator('.ttab[data-demo="code"]').click();
     await page.locator('.tf-demo').waitFor();
+    assert.equal(await page.locator('[data-tf-main-arrow]').count(), 4);
+    assert.equal(await page.locator('.tf-flow-list>li').count(), 5);
+    assert.deepEqual(await page.locator('.tf-flow-step>h4').allTextContents(), ['Your text prompt', 'Encode the prompt', 'Generate new tokens', 'Decode the result', 'Generated text']);
+    assert.match(await page.locator('.tf-flow-start').innerText(), /START/);
+    assert.match(await page.locator('.tf-flow-end').innerText(), /END/);
+    assert.equal(await page.locator('.tf-node:visible').count(), 3);
+    assert.equal(await page.locator('[data-tf-route]').count(), 0);
+    await page.locator('.tf-inline-source[data-tf-select="6"]').click();
+    assert.match(await page.locator('.tf-code').innerText(), /generate/);
+    await page.locator('[data-tf-action="overview"]').click();
+    await page.locator('.tf-internals summary').press('Enter');
+    await page.locator('[data-tf-node="10"]').click();
+    assert.match(await page.locator('.tf-code').innerText(), /lm_head/);
+    await page.locator('[data-tf-action="overview"]').click();
+    assert.equal(await page.locator('[data-tf-main-arrow]').count(), 4);
+    await page.locator('.tf-setup summary').click();
+    await page.locator('[data-tf-node="1"] .tf-number').click();
+    assert.match(await page.locator('.tf-code').innerText(), /infer_framework_load_model/);
+    await page.locator('[data-tf-action="overview"]').click();
+    await page.locator('.tf-training summary').click();
+    await page.locator('[data-tf-node="11"]').click();
+    assert.match(await page.locator('.tf-source-path').innerText(), /trainer.py/);
+    await page.locator('[data-tf-action="overview"]').click();
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 1100 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      const centers = await page.locator('[data-tf-main-arrow]').evaluateAll(elements => elements.map(element => {
+        const box = element.getBoundingClientRect(); return box.left + box.width / 2;
+      }));
+      assert.equal(centers.length, 4);
+      assert(Math.max(...centers) - Math.min(...centers) < 1, 'All main arrows must align on one vertical reading axis');
+    }
+    await page.locator('[data-tf-view="map"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('[data-tf-route]').length === 9);
+    assert.equal(await page.locator('[data-tf-all-connections]').isChecked(), false);
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 1100 });
+      await page.waitForFunction(() => Math.abs(document.querySelector('.tf-canvas').getBoundingClientRect().width - document.querySelector('.tf-wires').viewBox.baseVal.width) < 1);
+      await checkSeparateRoutes(page);
+    }
+    await page.locator('[data-tf-all-connections]').click();
     await page.waitForFunction(() => document.querySelectorAll('[data-tf-route]').length === 14);
+    console.log('PASS: clear START-to-END reading guide, four main arrows, optional internals/setup/training, and nine-link component map');
     assert.equal(await page.locator('.tf-node').count(), 11);
     assert.equal(await page.locator('[data-tf-route-label]').count(), 14);
     for (const width of [1440, 1280, 390]) {

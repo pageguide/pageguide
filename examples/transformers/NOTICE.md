@@ -39,13 +39,30 @@ possible execution path. In particular:
 - `sources.js`: generated browser bundle containing exact excerpts, upstream
   permalinks, full-file SHA-256 hashes, and attribution headers. No runtime source
   download is needed.
-- `demo.js`: architecture renderer, numbered component/source interactions,
-  stage filtering, source selectors, keyboard controls, and SVG connectors.
+- `demo.js`: input-to-output reading guide, optional component map, numbered
+  component/source interactions, progressive details, source selectors,
+  keyboard controls, and SVG connectors.
 - `demo.css`: scoped terminal-map styling, including reserved inter-stage lanes
   and a separate return-path area inside the model-execution stage.
 
 - `build-sources.mjs`: regenerate or verify excerpts using Node 18+ and the pinned
   upstream commit. It does not execute the downloaded Python source.
+
+The default reading guide follows **Prompt → Encode → Generate → Decode →
+Text** using four aligned arrows and explicit START/END boundaries. The arrows
+summarize data flow, not individual function calls: encoding reaches generation
+through the request-generation wrapper [6]. Model internals [10, 9], loading and
+orchestration [1–4], and training [11] expand independently. Generation's repeated
+model calls and returned values are described inside the model detail rather
+than drawing backward arrows across the main path. The input/output text is
+illustrative; the page does not run a model. This is a Llama decoder-only example,
+not the original encoder–decoder Transformer architecture.
+
+The separate component map initially shows nine main links. Five supporting
+relationships (model return values, pipeline postprocessing/return, and the
+training call) remain in the reviewed source data but are hidden until the user
+enables **Show all 14 relationships**. Selecting a source component retains the
+chosen view and relationship setting; returning restores that view's overview.
 
 Connector routing keeps adjacent calls, model return values, output handoffs,
 and the training branch on independent lanes and distinct destination ports.
