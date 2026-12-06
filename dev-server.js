@@ -12,6 +12,10 @@ const files = {
   '/playground/tutorial.js': ['playground/tutorial.js', 'text/javascript; charset=utf-8'],
   '/playground/syntax-highlight.js': ['playground/syntax-highlight.js', 'text/javascript; charset=utf-8'],
   '/playground/terminal-input.js': ['playground/terminal-input.js', 'text/javascript; charset=utf-8'],
+  '/examples/transformers/demo.css': ['examples/transformers/demo.css', 'text/css; charset=utf-8'],
+  '/examples/transformers/demo.js': ['examples/transformers/demo.js', 'text/javascript; charset=utf-8'],
+  '/examples/transformers/sources.js': ['examples/transformers/sources.js', 'text/javascript; charset=utf-8'],
+  '/examples/transformers/LICENSE': ['examples/transformers/LICENSE', 'text/plain; charset=utf-8'],
   '/amazon-river-wikipedia.png': ['amazon-river-wikipedia.png', 'image/png'],
   '/stickies-arrow-guide.png': ['stickies-arrow-guide.png', 'image/png'],
 };

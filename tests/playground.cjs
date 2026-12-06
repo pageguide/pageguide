@@ -54,6 +54,49 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     await page.locator('.feature-more summary').press('Enter');
     assert.equal(await page.locator('.side-features .feat:visible').count(), 0);
     console.log('PASS: lightweight feature disclosure and keyboard expand/collapse');
+    await page.locator('.ttab[data-demo="code"]').click();
+    await page.locator('.tf-demo').waitFor();
+    await page.waitForFunction(() => document.querySelectorAll('[data-tf-route]').length === 14);
+    assert.equal(await page.locator('.tf-node').count(), 11);
+    assert.equal(await page.locator('[data-tf-route-label]').count(), 14);
+    const sourceCases = await page.evaluate(() => window.PageGuideTransformersData.nodes.map(node => ({
+      id: node.id, file: node.excerpts[0].file, start: node.excerpts[0].start, end: node.excerpts[0].end,
+      lines: node.excerpts[0].lines, url: node.excerpts[0].url
+    })));
+    for (const example of sourceCases) {
+      if (await page.locator('.tf-source').count()) await page.locator('[data-tf-action="overview"]').click();
+      await page.locator(`[data-tf-node="${example.id}"] .tf-number`).click();
+      assert.equal(await page.locator('.tf-source').count(), 1);
+      assert.match(await page.locator('.tf-source-path').innerText(), new RegExp(example.file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      assert.equal(await page.locator('.tf-source-path').getAttribute('href'), example.url);
+      assert.equal(await page.locator('.tf-line').first().getAttribute('data-line'), String(example.start));
+      assert.equal(await page.locator('.tf-line').last().getAttribute('data-line'), String(example.end));
+      const displayed = await page.locator('.tf-line code').evaluateAll(elements => elements.map(element => element.textContent.replace(/\u00a0/g, '')));
+      assert.deepEqual(displayed, example.lines);
+    }
+    await page.locator('[data-tf-component]').selectOption('1');
+    await page.locator('[data-tf-excerpt]').selectOption('1');
+    assert.match(await page.locator('.tf-code').innerText(), /AutoModelForCausalLM/);
+    await page.locator('.tf-connection[data-tf-select="2"]').click();
+    assert.match(await page.locator('.tf-source-path').innerText(), /models\/auto\/auto_factory.py/);
+    await page.locator('.tf-source').press('Escape');
+    assert.equal(await page.locator('.tf-node').count(), 11);
+    await page.locator('[data-tf-stage-filter="model"]').click();
+    assert.equal(await page.locator('.tf-node').count(), 3);
+    await page.locator('[data-tf-stage-filter="model"]').click();
+    await page.locator('[data-tf-node="1"]').focus();
+    await page.keyboard.press('Enter');
+    assert.match(await page.locator('.tf-code').innerText(), /infer_framework_load_model/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.equal(await page.locator('.tf-source').isVisible(), true);
+    await page.locator('.tf-source').press('0');
+    assert.equal(await page.locator('.tf-node').count(), 11);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.setViewportSize({ width: 1440, height: 1100 });
+    await page.locator('.ttab[data-demo="bug"]').click();
+    assert.equal(await page.locator('.tf-demo').count(), 0);
+    console.log('PASS: 11 Transformers components, 14 labeled routes, exact pinned code, source selectors, keyboard navigation, and mobile layout');
     await page.locator('.hero-actions a[href="playground.html"]').click();
     const frame = page.frameLocator('#tutorial-terminal');
     await frame.locator('#pgInput').waitFor();
@@ -189,7 +232,7 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     const coreTab = await page.locator('.term-tabs .ttab').first().boundingBox();
     const extraTab = await page.locator('#extraTabs .ttab').first().boundingBox();
     assert(Math.abs(coreTab.y - extraTab.y) < 1, 'Extra workflows must appear in the same bar');
-    assert.equal((await page.locator('.demo-controls').boundingBox()).height, collapsedHeight);
+    assert(Math.abs((await page.locator('.demo-controls').boundingBox()).height - collapsedHeight) < 1, 'Expanding workflows must not add a second tab row');
     await page.locator('#moreDemos').click();
     await page.waitForFunction(() => document.querySelector('#extraTabs').hidden);
     // Reverse a collapse while it is still running: the latest request must win.

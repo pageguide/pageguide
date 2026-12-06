@@ -2,6 +2,7 @@
 <title>PageGuide Terminal</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FBB04C'/%3E%3Cstop offset='1' stop-color='%23F2730E'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='7' width='37' height='37' rx='8' fill='%23161E29'/%3E%3Ccircle cx='10' cy='14.5' r='1.6' fill='%23E9EDF2'/%3E%3Ccircle cx='15.5' cy='14.5' r='1.6' fill='%23E9EDF2'/%3E%3Ccircle cx='21' cy='14.5' r='1.6' fill='%23E9EDF2'/%3E%3Cpath d='M13 27 L21 33.5 L13 40' stroke='%23F7821E' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='43' cy='42' r='14' fill='url(%23g)'/%3E%3Cpath d='M44 27c5-4 10-3 12-1-1 5-6 8-11 6-1-2-1-3-1-5z' fill='%2354BA4C'/%3E%3Cline x1='43' y1='31' x2='43' y2='26' stroke='%2354BA4C' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="examples/transformers/demo.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -988,7 +989,7 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
       <div class="chips" id="chips" role="group" aria-label="Core demo commands">
         <button class="chip" data-demo="bug"><span class="shortcut-label">Find a bug</span><span class="shortcut-command"><span class="s">/pg</span> find the bug in voting.py</span></button>
         <button class="chip" data-demo="redundant"><span class="shortcut-label">Spot repeated code</span><span class="shortcut-command"><span class="s">/pg</span> find redundant code</span></button>
-        <button class="chip" data-demo="code"><span class="shortcut-label">Understand a codebase</span><span class="shortcut-command"><span class="s">/pg</span> explain the code in this repo</span></button>
+        <button class="chip" data-demo="code"><span class="shortcut-label">Understand a codebase</span><span class="shortcut-command"><span class="s">/pg</span> explain the Transformers architecture</span></button>
         <button class="chip" data-demo="dash"><span class="shortcut-label">Track your agents</span><span class="shortcut-command">pg dashboard</span></button>
         <button class="chip" data-demo="diff"><span class="shortcut-label">Follow changes</span><span class="shortcut-command">pg diff <span class="s">--watch</span></span></button>
       </div>
@@ -1174,7 +1175,7 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></div>
         <h3>Explain code</h3>
         <p>Turn a wall of files into a diagram where every box links to the exact lines it describes. Check each claim at its source.</p>
-        <button class="mono-ex" data-copy="/pg explain the code in this repo" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> explain the code in this repo</span><span class="mx-cp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></span></button>
+        <button class="mono-ex" data-copy="/pg explain the Transformers architecture" aria-label="Copy prompt"><span class="mx-t"><span class="s">/pg</span> explain the Transformers architecture</span><span class="mx-cp"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></span></button>
       </article>
 
       <article class="feat reveal">
@@ -1335,6 +1336,9 @@ footer{border-top:1px solid var(--line);padding-block:40px;position:relative;z-i
   </footer>
 </main>
 
+<script src="playground/syntax-highlight.js"></script>
+<script src="examples/transformers/sources.js"></script>
+<script src="examples/transformers/demo.js"></script>
 <script>
 /* ===== Theme toggle ===== */
 (function(){
@@ -1755,87 +1759,10 @@ function showToast(msg){try{
         else{setTimeout(function(){box.classList.add('show');lbl.classList.add('show');},360);}}
     },
     code:{
-      cmd:'/pg explain the code in this repo',
-      think:'mapping 9 components · tracing 10 relationships…',
-      render:function(){
-        function box(k,name,num,path,col){return '<button type="button" class="sbox" data-k="'+k+'" style="--node-color:'+col+'"><span class="nm"><span class="ic">◈</span>'+name
-          +'<span class="tag">['+num+']</span></span><span class="pth">'+path+'</span></button>';}
-        function stage(k,num,title,columns,content){return '<div class="map-stage" data-stage="'+k+'"><span class="stage-l">'+num+' · '+title+'</span><div class="boxes" style="--columns:'+columns+'">'+content+'</div></div>';}
-        return ''
-        +'<p class="answer"><span class="q">explain ▸</span> <b>9 connected components</b> across 4 stages. Select a box to see the source it represents.</p>'
-        +'<div class="ev"><div class="ev-head"><span class="ev-dot"></span>PAGEGUIDE: HOW THE CODE FITS TOGETHER<span class="pageno">pageguide_terminal</span></div>'
-        +'<div class="smap"><div class="smap-top"><span>PAGEGUIDE · HOW THE CODE FITS TOGETHER</span><span class="r">TERMINAL</span></div>'
-        +'<div class="smap-meta">SYSTEM MAP · 9 components · 10 labeled relationships · illustrated route</div>'
-        +'<div class="chiprow"><span class="lbl">STAGES</span><span class="schip" style="--stage-color:#87d8ed">01 Entry</span><span class="ar">→</span><span class="schip" style="--stage-color:#c1a5ff">02 Producers</span><span class="ar">→</span><span class="schip" style="--stage-color:#7cdda4">03 Store</span><span class="ar">→</span><span class="schip" style="--stage-color:#f5c078">04 View</span></div>'
-        +'<div class="map-canvas" id="mapCanvas">'
-        +stage('entry','01','Entry',3,
-          box('skill','SKILL.md','1','skills/pageguide/SKILL.md','#87d8ed')
-          +box('disp','Dispatcher','2','scripts/pageguide.py','#f6c46d'))
-        +'<div class="map-mobile-route"><b>[2]</b> dispatches ↓ PDF · Web · Apps</div>'
-        +stage('producers','02','Evidence producers',3,
-          box('pdf','PDF','4','scripts/pdf_evidence.py','#f6c46d')
-          +box('web','Web','5','scripts/web_run.py','#c1a5ff')
-          +box('apps','Apps','6','scripts/app_arrow.py','#ed9ac9'))
-        +'<div class="map-mobile-route"><b>[4] [5] [6]</b> save evidence ↓</div>'
-        +stage('store','03','Local evidence store',2,
-          box('snap','Snapshots','9','scripts/store.py','#7cdda4')
-          +box('index','Index','12','scripts/index.py','#87d8ed'))
-        +'<div class="map-mobile-route"><b>[9] [12]</b> open / feed ↓</div>'
-        +stage('view','04','Review surfaces',2,
-          box('viewer','Evidence viewer','10','scripts/open_viewer.py','#f5c078')
-          +box('dashboard','Dashboard','13','scripts/dashboard.py','#ed9ac9'))
-        +'<svg class="map-wires" id="mapWires" aria-hidden="true"></svg></div>'
-        +'<div class="smap-foot">Colored routes show which component hands evidence to the next · select a box for its source</div></div>'
-        +'<div class="smap-note" id="smnote" role="status">Select a component to inspect its source reference.</div></div>';},
-      after:function(){
-        var notes={
-          skill:'<b>SKILL.md [1]</b> — the skill’s entry doc the agent reads first. <span class="lk">↗ SKILL.md:1 · pageguide.invalid/evidence/51ac</span>',
-          disp:'<b>Dispatcher [2]</b> parses the request and routes it. <span class="lk">↗ pageguide.py:142–188 · pageguide.invalid/evidence/8d2f</span>',
-          pdf:'<b>PDF [4]</b> extracts and highlights the cited span. <span class="lk">↗ pdf_evidence.py:64–121 · pageguide.invalid/evidence/94f7</span>',
-          web:'<b>Web [5]</b> drives a real browser and boxes the words. <span class="lk">↗ web_run.py:210–274 · pageguide.invalid/evidence/ae44</span>',
-          apps:'<b>Apps [6]</b> draws the big on-screen arrow. <span class="lk">↗ app_arrow.py:33–96 · pageguide.invalid/evidence/6c10</span>',
-          snap:'<b>Snapshots [9]</b> saves each citation on your machine. <span class="lk">↗ store.py:30–55 · pageguide.invalid/evidence/792860</span>',
-          index:'<b>Index [12]</b> records which agent, repo and branch made it. <span class="lk">↗ index.py:12–48 · pageguide.invalid/evidence/397c74</span>',
-          viewer:'<b>Evidence viewer [10]</b> opens the saved source with its highlight. <span class="lk">↗ open_viewer.py · pageguide.invalid/evidence/94f7</span>',
-          dashboard:'<b>Dashboard [13]</b> groups evidence by agent and task. <span class="lk">↗ dashboard.py · pageguide.invalid/evidence/397c74</span>'};
-        var boxes=body.querySelectorAll('.sbox');var note=document.getElementById('smnote');
-        boxes.forEach(function(n){n.addEventListener('click',function(){
-          boxes.forEach(function(m){m.classList.remove('on');});n.classList.add('on');
-          note.innerHTML=notes[n.getAttribute('data-k')]||'';});});
-        var canvas=document.getElementById('mapCanvas'),wires=document.getElementById('mapWires');
-        var routes=[
-          ['skill','disp','runs','#87d8ed'],
-          ['disp','pdf','cites','#f6c46d'],['disp','web','captures','#c1a5ff'],['disp','apps','guides','#ed9ac9'],
-          ['pdf','snap','saves','#f6c46d'],['web','snap','saves','#c1a5ff'],['apps','snap','saves','#ed9ac9'],
-          ['snap','index','catalogs','#7cdda4'],
-          ['snap','viewer','opens','#7cdda4'],['index','dashboard','feeds','#87d8ed']
-        ];
-        function draw(){
-          if(!canvas.isConnected)return;
-          wires.replaceChildren();canvas.querySelectorAll('.map-route').forEach(function(el){el.remove();});
-          var bounds=canvas.getBoundingClientRect();
-          wires.setAttribute('viewBox','0 0 '+bounds.width+' '+bounds.height);
-          if(bounds.width<420)return;
-          routes.forEach(function(route){
-            var from=canvas.querySelector('[data-k="'+route[0]+'"]');
-            var to=canvas.querySelector('[data-k="'+route[1]+'"]');
-            var a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
-            var same=from.closest('.map-stage')===to.closest('.map-stage');
-            var x1=a.left+a.width/2-bounds.left,y1=(same?a.top:a.bottom)-bounds.top;
-            var x2=b.left+b.width/2-bounds.left,y2=b.top-bounds.top;
-            var path=document.createElementNS('http://www.w3.org/2000/svg','path');
-            var rail=from.closest('.map-stage').getBoundingClientRect().top+11-bounds.top;
-            var d=same?'M '+x1+' '+y1+' L '+x1+' '+rail+' L '+x2+' '+rail+' L '+x2+' '+y2
-              :'M '+x1+' '+y1+' C '+x1+' '+((y1+y2)/2)+', '+x2+' '+((y1+y2)/2)+', '+x2+' '+y2;
-            path.setAttribute('d',d);path.setAttribute('stroke',route[3]);wires.appendChild(path);
-            var label=document.createElement('span');label.className='map-route';label.style.setProperty('--route-color',route[3]);
-            label.style.left=((x1+x2)/2)+'px';label.style.top=(same?rail:(y1+y2)/2)+'px';
-            label.innerHTML=route[2]+' <em>→</em>';canvas.appendChild(label);
-          });
-        }
-        requestAnimationFrame(draw);
-        if('ResizeObserver' in window){mapResize=new ResizeObserver(draw);mapResize.observe(canvas);}
-      }
+      cmd:'/pg explain the Transformers architecture',
+      think:'mapping 11 Transformers components · checking 14 source-backed relationships…',
+      render:function(){return window.PageGuideTransformers.render();},
+      after:function(){mapResize=window.PageGuideTransformers.mount(body);}
     },
     dash:{
       cmd:'pg dashboard',
@@ -1946,7 +1873,7 @@ function showToast(msg){try{
     arrow:['A big arrow for the next step.','A guide on your screen, one control at a time.'],
     pdf:['Don’t trust the answer. See the page it came from.','Every claim comes with its proof, so you can check it in one click.'],
     web:['Find a fact on a website, with proof.','A real browser run, with an arrow on the exact words.'],
-    code:['Understand a whole codebase in one picture.','From a wall of files to a diagram where every box links to its code.'],
+    code:['Understand Transformers, one component at a time.','Follow loading, generation, Llama, and training. Select a number to inspect its code.'],
     dash:['Keep track of many agents at once.','Several agents in parallel: see who did what, and what you haven’t reviewed yet.'],
     diff:['Watch your Git changes, explained live.','One short, cited bullet per changed file — it never edits or commits.']
   };
@@ -2055,7 +1982,7 @@ function showToast(msg){try{
   });
   // clicking anywhere on the terminal focuses the prompt (never auto-focus on load: it would pop the mobile keyboard)
   document.querySelector('.term').addEventListener('click',function(e){
-    if(e.target.closest('button,a,.sbox,.drow,.ln'))return;
+    if(e.target.closest('button,a,.sbox,.drow,.ln,.tf-demo'))return;
     if(window.getSelection&&String(window.getSelection()))return;
     input.focus({preventScroll:true});});
   tabs.forEach(function(t){t.tabIndex=t.getAttribute('aria-selected')==='true'?0:-1;
