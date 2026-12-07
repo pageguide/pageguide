@@ -4,6 +4,46 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwright');
 
+async function checkSeparateRoutes(page) {
+  const routes = await page.locator('[data-tf-route]').evaluateAll(elements => elements.map(element => ({
+    id: element.dataset.tfRoute, points: JSON.parse(element.dataset.tfPoints),
+    gaps: Number(element.dataset.tfCrossingGaps), path: element.getAttribute('d')
+  })));
+  const segments = route => route.points.slice(1).map((point, index) => [route.points[index], point]);
+  for (let i = 0; i < routes.length; i++) {
+    assert(routes[i].points.flat().every(Number.isFinite));
+    assert.equal((routes[i].path.match(/M /g) || []).length, routes[i].gaps + 1, 'Crossings must be visibly broken rather than drawn as joins');
+    for (let j = i + 1; j < routes.length; j++) {
+      for (const [a, b] of segments(routes[i])) for (const [c, d] of segments(routes[j])) {
+        let axis = -1;
+        if (a[0] === b[0] && c[0] === d[0] && a[0] === c[0]) axis = 1;
+        if (a[1] === b[1] && c[1] === d[1] && a[1] === c[1]) axis = 0;
+        if (axis < 0) continue;
+        const overlap = Math.min(Math.max(a[axis], b[axis]), Math.max(c[axis], d[axis])) - Math.max(Math.min(a[axis], b[axis]), Math.min(c[axis], d[axis]));
+        assert(overlap < .5, `${routes[i].id} and ${routes[j].id} must not share a connector segment`);
+      }
+    }
+  }
+  const arrivals = new Map();
+  for (const route of routes) {
+    const target = route.id.split('-')[1], port = route.points.at(-1).join(',');
+    if (!arrivals.has(target)) arrivals.set(target, new Set());
+    assert(!arrivals.get(target).has(port), `Connections entering component ${target} must use distinct ports`);
+    arrivals.get(target).add(port);
+  }
+  const labels = await page.locator('[data-tf-route-label]').evaluateAll(elements => elements.map(element => {
+    const box = element.getBoundingClientRect();
+    return { id: element.dataset.tfRouteLabel, left: box.left, right: box.right, top: box.top, bottom: box.bottom };
+  }));
+  for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
+    const a = labels[i], b = labels[j];
+    const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const height = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    assert(width < 1 || height < 1, `Route labels ${a.id} and ${b.id} must not overlap`);
+  }
+  return routes;
+}
+
 (async () => {
   const server = spawn(process.execPath, ['dev-server.js'], {
     cwd: path.join(__dirname, '..'), env: { ...process.env, PORT: '0', HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe']
@@ -54,6 +94,106 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     await page.locator('.feature-more summary').press('Enter');
     assert.equal(await page.locator('.side-features .feat:visible').count(), 0);
     console.log('PASS: lightweight feature disclosure and keyboard expand/collapse');
+    await page.locator('.ttab[data-demo="code"]').click();
+    await page.locator('.tf-demo').waitFor();
+    assert.equal(await page.locator('[data-tf-main-arrow]').count(), 4);
+    assert.equal(await page.locator('.tf-flow-list>li').count(), 5);
+    assert.deepEqual(await page.locator('.tf-flow-step>h4').allTextContents(), ['Your text prompt', 'Encode the prompt', 'Generate new tokens', 'Decode the result', 'Generated text']);
+    assert.match(await page.locator('.tf-flow-start').innerText(), /START/);
+    assert.match(await page.locator('.tf-flow-end').innerText(), /END/);
+    assert.equal(await page.locator('.tf-node:visible').count(), 3);
+    assert.equal(await page.locator('[data-tf-route]').count(), 0);
+    await page.locator('.tf-inline-source[data-tf-select="6"]').click();
+    assert.match(await page.locator('.tf-code').innerText(), /generate/);
+    await page.locator('[data-tf-action="overview"]').click();
+    await page.locator('.tf-internals summary').press('Enter');
+    await page.locator('[data-tf-node="10"]').click();
+    assert.match(await page.locator('.tf-code').innerText(), /lm_head/);
+    await page.locator('[data-tf-action="overview"]').click();
+    assert.equal(await page.locator('[data-tf-main-arrow]').count(), 4);
+    await page.locator('.tf-setup summary').click();
+    await page.locator('[data-tf-node="1"] .tf-number').click();
+    assert.match(await page.locator('.tf-code').innerText(), /infer_framework_load_model/);
+    await page.locator('[data-tf-action="overview"]').click();
+    await page.locator('.tf-training summary').click();
+    await page.locator('[data-tf-node="11"]').click();
+    assert.match(await page.locator('.tf-source-path').innerText(), /trainer.py/);
+    await page.locator('[data-tf-action="overview"]').click();
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 1100 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      const centers = await page.locator('[data-tf-main-arrow]').evaluateAll(elements => elements.map(element => {
+        const box = element.getBoundingClientRect(); return box.left + box.width / 2;
+      }));
+      assert.equal(centers.length, 4);
+      assert(Math.max(...centers) - Math.min(...centers) < 1, 'All main arrows must align on one vertical reading axis');
+    }
+    await page.locator('[data-tf-view="map"]').click();
+    await page.waitForFunction(() => document.querySelectorAll('[data-tf-route]').length === 9);
+    assert.equal(await page.locator('[data-tf-all-connections]').isChecked(), false);
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 1100 });
+      await page.waitForFunction(() => Math.abs(document.querySelector('.tf-canvas').getBoundingClientRect().width - document.querySelector('.tf-wires').viewBox.baseVal.width) < 1);
+      await checkSeparateRoutes(page);
+    }
+    await page.locator('[data-tf-all-connections]').click();
+    await page.waitForFunction(() => document.querySelectorAll('[data-tf-route]').length === 14);
+    console.log('PASS: clear START-to-END reading guide, four main arrows, optional internals/setup/training, and nine-link component map');
+    assert.equal(await page.locator('.tf-node').count(), 11);
+    assert.equal(await page.locator('[data-tf-route-label]').count(), 14);
+    for (const width of [1440, 1280, 390]) {
+      await page.setViewportSize({ width, height: 1100 });
+      await page.waitForFunction(() => {
+        const canvas = document.querySelector('.tf-canvas'), wires = document.querySelector('.tf-wires');
+        return Math.abs(canvas.getBoundingClientRect().width - wires.viewBox.baseVal.width) < 1;
+      });
+      const routes = await checkSeparateRoutes(page);
+      const returns = routes.filter(route => ['9-10', '10-8'].includes(route.id));
+      assert.notEqual(returns[0].points[1][1], returns[1].points[1][1], 'Model return paths require separate horizontal lanes');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    }
+    await page.setViewportSize({ width: 1440, height: 1100 });
+    console.log('PASS: separate connector lanes and target ports, no shared segments or overlapping labels, and non-joining crossings');
+    const sourceCases = await page.evaluate(() => window.PageGuideTransformersData.nodes.map(node => ({
+      id: node.id, file: node.excerpts[0].file, start: node.excerpts[0].start, end: node.excerpts[0].end,
+      lines: node.excerpts[0].lines, url: node.excerpts[0].url
+    })));
+    for (const example of sourceCases) {
+      if (await page.locator('.tf-source').count()) await page.locator('[data-tf-action="overview"]').click();
+      await page.locator(`[data-tf-node="${example.id}"] .tf-number`).click();
+      assert.equal(await page.locator('.tf-source').count(), 1);
+      assert.match(await page.locator('.tf-source-path').innerText(), new RegExp(example.file.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      assert.equal(await page.locator('.tf-source-path').getAttribute('href'), example.url);
+      assert.equal(await page.locator('.tf-line').first().getAttribute('data-line'), String(example.start));
+      assert.equal(await page.locator('.tf-line').last().getAttribute('data-line'), String(example.end));
+      const displayed = await page.locator('.tf-line code').evaluateAll(elements => elements.map(element => element.textContent.replace(/\u00a0/g, '')));
+      assert.deepEqual(displayed, example.lines);
+    }
+    await page.locator('[data-tf-component]').selectOption('1');
+    await page.locator('[data-tf-excerpt]').selectOption('1');
+    assert.match(await page.locator('.tf-code').innerText(), /AutoModelForCausalLM/);
+    await page.locator('.tf-connection[data-tf-select="2"]').click();
+    assert.match(await page.locator('.tf-source-path').innerText(), /models\/auto\/auto_factory.py/);
+    await page.locator('.tf-source').press('Escape');
+    assert.equal(await page.locator('.tf-node').count(), 11);
+    await page.locator('[data-tf-stage-filter="model"]').click();
+    assert.equal(await page.locator('.tf-node').count(), 3);
+    await page.waitForFunction(() => document.querySelectorAll('[data-tf-route]').length === 4);
+    await checkSeparateRoutes(page);
+    await page.locator('[data-tf-stage-filter="model"]').click();
+    await page.locator('[data-tf-node="1"]').focus();
+    await page.keyboard.press('Enter');
+    assert.match(await page.locator('.tf-code').innerText(), /infer_framework_load_model/);
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    assert.equal(await page.locator('.tf-source').isVisible(), true);
+    await page.locator('.tf-source').press('0');
+    assert.equal(await page.locator('.tf-node').count(), 11);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.setViewportSize({ width: 1440, height: 1100 });
+    await page.locator('.ttab[data-demo="bug"]').click();
+    assert.equal(await page.locator('.tf-demo').count(), 0);
+    console.log('PASS: 11 Transformers components, 14 labeled routes, exact pinned code, source selectors, keyboard navigation, and mobile layout');
     await page.locator('.hero-actions a[href="playground.html"]').click();
     const frame = page.frameLocator('#tutorial-terminal');
     await frame.locator('#pgInput').waitFor();
@@ -189,7 +329,7 @@ const { chromium } = require(process.env.PAGEGUIDE_PLAYWRIGHT_MODULE || 'playwri
     const coreTab = await page.locator('.term-tabs .ttab').first().boundingBox();
     const extraTab = await page.locator('#extraTabs .ttab').first().boundingBox();
     assert(Math.abs(coreTab.y - extraTab.y) < 1, 'Extra workflows must appear in the same bar');
-    assert.equal((await page.locator('.demo-controls').boundingBox()).height, collapsedHeight);
+    assert(Math.abs((await page.locator('.demo-controls').boundingBox()).height - collapsedHeight) < 1, 'Expanding workflows must not add a second tab row');
     await page.locator('#moreDemos').click();
     await page.waitForFunction(() => document.querySelector('#extraTabs').hidden);
     // Reverse a collapse while it is still running: the latest request must win.

@@ -1,0 +1,73 @@
+{
+  "repository": "huggingface/transformers",
+  "tag": "v4.46.3",
+  "revision": "052e652d6d53c2b26ffde87e039b723949a53493",
+  "scope": "A source-backed example of PyTorch text generation with a Llama causal language model. The Trainer is a separate training branch. This is an authored, simplified map of selected code paths, not a runtime trace or the complete Transformers architecture.",
+  "stages": [
+    {"id": "load", "number": "01", "label": "Load and assemble", "color": "#87d8ed", "nodes": [1, 2, 3]},
+    {"id": "request", "number": "02", "label": "Run a request", "color": "#83d9b8", "nodes": [4, 5, 6]},
+    {"id": "model", "number": "03", "label": "Model execution", "color": "#c6a5ef", "nodes": [8, 10, 9]},
+    {"id": "output", "number": "04", "label": "Return output", "color": "#e8cb7d", "nodes": [7]},
+    {"id": "training", "number": "05", "label": "Training branch", "color": "#91bce9", "nodes": [11]}
+  ],
+  "nodes": [
+    {"id": 1, "label": "Task setup", "kind": "input", "color": "#c5a1ef", "file": "src/transformers/pipelines/__init__.py", "symbol": "pipeline", "note": "pipeline() selects task-compatible model classes, loads the model through infer_framework_load_model(), and builds a reusable task wrapper. For text generation, the task registry selects AutoModelForCausalLM. The related excerpts show the registry, loading helper, and wrapper construction rather than implying they are adjacent lines.", "excerpts": [
+      {"label": "Pipeline factory", "start": 921, "end": 937, "focus": [925, 926, 927, 928, 929, 930, 931, 932, 933, 934]},
+      {"label": "Task registry", "start": 298, "end": 304, "focus": [298, 299, 301]},
+      {"label": "Loading helper", "file": "src/transformers/pipelines/base.py", "start": 287, "end": 293, "focus": [289]},
+      {"label": "Build the wrapper", "start": 1146, "end": 1164, "focus": [1164]}
+    ]},
+    {"id": 2, "label": "Auto dispatch", "kind": "service", "color": "#80baf0", "file": "src/transformers/models/auto/auto_factory.py", "symbol": "_BaseAutoModelClass.from_pretrained", "note": "The Auto factory chooses a concrete model class from the configuration mapping, then calls that class’s from_pretrained(). This excerpt is the built-in mapping branch; custom remote-code dispatch is another branch above it.", "excerpts": [
+      {"label": "Choose the model class", "start": 560, "end": 571, "focus": [562, 563, 564, 565, 566]}
+    ]},
+    {"id": 3, "label": "Shared loading", "kind": "tool", "color": "#ebce70", "file": "src/transformers/modeling_utils.py", "symbol": "PreTrainedModel.from_pretrained", "note": "The shared loading method constructs the concrete model and loads its pretrained weights. These are two separate excerpts from the same large method; they are not a complete checkpoint loader.", "excerpts": [
+      {"label": "Load pretrained weights", "start": 4218, "end": 4243, "focus": [4225, 4226, 4227, 4228, 4229, 4230]},
+      {"label": "Construct the model", "start": 4089, "end": 4101, "focus": [4095, 4096, 4097]}
+    ]},
+    {"id": 4, "label": "Task lifecycle", "kind": "service", "color": "#e8ce76", "file": "src/transformers/pipelines/base.py", "symbol": "Pipeline.run_single", "note": "For a single request, the pipeline preprocesses input, forwards the resulting model inputs, then postprocesses the model output. The text-generation subclass provides the specific encoding, generation, and decoding implementations.", "excerpts": [
+      {"label": "Single-request lifecycle", "start": 1301, "end": 1311, "focus": [1307, 1308, 1309, 1310, 1311]}
+    ]},
+    {"id": 5, "label": "Encode prompt", "kind": "input", "color": "#eea0cd", "file": "src/transformers/pipelines/text_generation.py", "symbol": "TextGenerationPipeline.preprocess", "note": "Preprocessing converts text into token IDs and other model inputs. Chat inputs use a chat template; plain text goes through the tokenizer. Token IDs are the numeric representation the model receives.", "excerpts": [
+      {"label": "Tokenize text or chat", "start": 294, "end": 313, "focus": [301, 302, 303, 304, 305, 306, 307, 308, 309, 310]}
+    ]},
+    {"id": 6, "label": "Request generation", "kind": "service", "color": "#efb273", "file": "src/transformers/pipelines/text_generation.py", "symbol": "TextGenerationPipeline._forward", "note": "The generation pipeline passes input IDs, an attention mask, and generation settings into model.generate(). It then reshapes the returned token sequences for postprocessing.", "excerpts": [
+      {"label": "Call model.generate", "start": 362, "end": 376, "focus": [366, 367, 368, 370, 371, 372, 373]}
+    ]},
+    {"id": 7, "label": "Decode result", "kind": "output", "color": "#c5a1ef", "file": "src/transformers/pipelines/text_generation.py", "symbol": "TextGenerationPipeline.postprocess", "note": "Postprocessing reads generated token IDs and decodes them back to text, unless the caller requested token IDs directly. The generation result reaches this method through the pipeline’s _forward/run_single lifecycle; generation does not directly call this method.", "excerpts": [
+      {"label": "Decode the generated IDs", "start": 378, "end": 401, "focus": [385, 386, 387, 388, 391, 392, 393, 394, 395, 396, 397, 398, 399]}
+    ]},
+    {"id": 8, "label": "Generation loop", "kind": "service", "color": "#80baf0", "file": "src/transformers/generation/utils.py", "symbol": "GenerationMixin.generate / _sample", "note": "For greedy or sampling generation, generate() enters _sample(). Each iteration calls the model, reads next-token logits, chooses a token, and appends its ID. self(**model_inputs) uses PyTorch’s module-call machinery to reach the task head’s forward(); other generation strategies have different loops.", "excerpts": [
+      {"label": "Model call and logits", "start": 3195, "end": 3223, "focus": [3206, 3219, 3220, 3223]},
+      {"label": "Choose and append a token", "start": 3243, "end": 3263, "focus": [3245, 3249, 3251, 3258]},
+      {"label": "Enter the sampling loop", "start": 2213, "end": 2227, "focus": [2214, 2215, 2216, 2217, 2218, 2219, 2220, 2221, 2222, 2223]}
+    ]},
+    {"id": 9, "label": "Llama backbone", "kind": "process", "color": "#83dba0", "file": "src/transformers/models/llama/modeling_llama.py", "symbol": "LlamaModel.forward", "note": "The backbone runs the decoder layers, updates the hidden states, and applies the final normalization. It returns hidden states to the task head; the head, not the backbone, projects them into vocabulary logits.", "excerpts": [
+      {"label": "Run decoder layers", "start": 928, "end": 965, "focus": [928, 945, 946, 947, 948, 949, 950, 951, 952, 953, 954, 955, 956, 964]},
+      {"label": "Return hidden states", "start": 964, "end": 980, "focus": [964, 976, 977, 978, 979, 980]}
+    ]},
+    {"id": 10, "label": "Llama task head", "kind": "process", "color": "#e8ce76", "file": "src/transformers/models/llama/modeling_llama.py", "symbol": "LlamaForCausalLM.forward", "note": "The causal language-model head calls the Llama backbone, then applies lm_head to its hidden states to produce vocabulary logits. With labels, it also computes loss, so the same head can be used for training.", "excerpts": [
+      {"label": "Backbone, logits, and loss", "start": 1189, "end": 1226, "focus": [1190, 1203, 1210, 1213, 1214, 1215, 1220, 1221, 1222]}
+    ]},
+    {"id": 11, "label": "Trainer", "kind": "service", "color": "#eea0cd", "file": "src/transformers/trainer.py", "symbol": "Trainer.training_step / compute_loss", "note": "Trainer prepares a batch, computes a loss by calling the supplied model, and backpropagates. When that model is LlamaForCausalLM, the call reaches the same task head shown here. This is a separate training path, not a required stage of inference.", "excerpts": [
+      {"label": "Call the supplied model", "start": 3618, "end": 3640, "focus": [3618, 3633]},
+      {"label": "Prepare inputs and compute loss", "start": 3573, "end": 3582, "focus": [3573, 3578, 3579]},
+      {"label": "Backpropagate the loss", "start": 3605, "end": 3615, "focus": [3608, 3611, 3612]}
+    ]}
+  ],
+  "edges": [
+    {"from": 1, "to": 2, "label": "selects factory"},
+    {"from": 2, "to": 3, "label": "delegates loading"},
+    {"from": 1, "to": 4, "label": "builds wrapper"},
+    {"from": 4, "to": 5, "label": "preprocesses input"},
+    {"from": 5, "to": 6, "label": "supplies tensors"},
+    {"from": 6, "to": 8, "label": "calls generate"},
+    {"from": 8, "to": 10, "label": "calls forward"},
+    {"from": 10, "to": 9, "label": "runs backbone"},
+    {"from": 9, "to": 10, "label": "returns states"},
+    {"from": 10, "to": 8, "label": "supplies logits"},
+    {"from": 8, "to": 7, "label": "returns IDs"},
+    {"from": 4, "to": 7, "label": "postprocesses output"},
+    {"from": 7, "to": 4, "label": "returns text"},
+    {"from": 11, "to": 10, "label": "calls model"}
+  ]
+}
